@@ -31,7 +31,9 @@
     typedef void* HICON;
     typedef void* HCURSOR;
     typedef void* HMENU;
+#ifndef HANDLE
     typedef void* HANDLE;
+#endif
     typedef struct {
         DWORD dwFileAttributes;
         uint64_t ftCreationTime;
@@ -50,8 +52,13 @@
     inline void DeleteCriticalSection(CRITICAL_SECTION* lp) {}
     inline void EnterCriticalSection(CRITICAL_SECTION* lp) {}
     inline void LeaveCriticalSection(CRITICAL_SECTION* lp) {}
+#ifndef POINT
     typedef struct { LONG x; LONG y; } POINT;
+#endif
+#ifndef RECT
     typedef struct { LONG left; LONG top; LONG right; LONG bottom; } RECT;
+#endif
+    typedef char* PCHAR;
     typedef const char* LPCSTR;
     typedef char* LPSTR;
     typedef int BOOL;

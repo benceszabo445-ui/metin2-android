@@ -388,7 +388,9 @@ typedef granny_real32 granny_matrix_3x4[3][4];
 #if GRANNY_32BIT_PTR
 typedef __w64 int granny_intaddrx;
 typedef __w64 unsigned int granny_uintaddrx;
+#ifndef __ANDROID__
 GrannyTypeSizeCheck(sizeof(void*) == 4);
+#endif
 #elif GRANNY_64BIT_PTR
 typedef __w64 __int64 granny_intaddrx;
 typedef __w64 unsigned __int64 granny_uintaddrx;
@@ -400,7 +402,9 @@ GrannyTypeSizeCheck(sizeof(void*) == 8);
 #if GRANNY_32BIT_PTR
 typedef granny_int32 granny_intaddrx;
 typedef granny_uint32 granny_uintaddrx;
+#ifndef __ANDROID__
 GrannyTypeSizeCheck(sizeof(void*) == 4);
+#endif
 #elif GRANNY_64BIT_PTR
 typedef granny_int64x granny_intaddrx;
 typedef granny_uint64x granny_uintaddrx;

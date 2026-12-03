@@ -20,7 +20,7 @@
 #include <map>
 #include <queue>
 #include <functional>
-#include <SSTREAM>
+#include <sstream>
 
 #pragma warning ( pop )
 
