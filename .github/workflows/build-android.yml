@@ -46,8 +46,14 @@ jobs:
         working-directory: ${{ env.ANDROID_DIR }}/../clientsource
         shell: python
         run: |
-          import os
+          import os, re
           root = os.getcwd()
+          for directory, dirs, files in os.walk(root, topdown=False):
+            for name in dirs + files:
+              lowered = name[:1].lower() + name[1:] if name else name
+              if lowered != name and not os.path.exists(os.path.join(directory, lowered)):
+                try: os.symlink(name, os.path.join(directory, lowered))
+                except OSError: pass
           real = {}
           for directory, dirs, files in os.walk(root):
             for name in dirs + files:
@@ -55,7 +61,6 @@ jobs:
               real[relative.lower()] = relative
           cmake_path = os.path.join(root, 'CMakeLists.txt')
           text = open(cmake_path, encoding='utf-8', errors='replace').read().replace('\\', '/')
-          import re
           def fix(match):
             value = match.group(0)
             return real.get(value.lower(), value)
