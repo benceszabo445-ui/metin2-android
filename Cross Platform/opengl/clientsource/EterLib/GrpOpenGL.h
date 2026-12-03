@@ -376,6 +376,9 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     };
     extern void* c_dfDIKeyboard;
 
+    struct IDirect3DDevice8;
+    inline IDirect3DDevice8* CreateAndroidDevice();
+
     struct IDirect3D8 {
         UINT GetAdapterCount() { return 1; }
         HRESULT GetAdapterIdentifier(UINT, DWORD, D3DADAPTER_IDENTIFIER8* pIdentifier) {
@@ -427,12 +430,14 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
             *ppDevice = new IDirect3DDevice8();
             (*ppDevice)->m_hDC = hDC;
 #else
-            *ppDevice = new IDirect3DDevice8();
+            *ppDevice = CreateAndroidDevice();
 #endif
             return S_OK;
         }
         ULONG Release() { delete this; return 0; }
     };
+
+    inline IDirect3DDevice8* CreateAndroidDevice() { return new IDirect3DDevice8(); }
     
     inline IDirect3D8* Direct3DCreate8(UINT) { return new IDirect3D8(); }
     struct IDirect3DDevice8 {
