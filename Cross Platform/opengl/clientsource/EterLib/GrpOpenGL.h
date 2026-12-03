@@ -29,18 +29,6 @@ typedef long HRESULT;
 #define SUCCEEDED(hr) (((HRESULT)(hr)) >= 0)
 #endif
 
-typedef unsigned int UINT;
-typedef unsigned long DWORD;
-typedef unsigned char BYTE;
-typedef unsigned short WORD;
-typedef int BOOL;
-#ifndef TRUE
-#define TRUE 1
-#endif
-#ifndef FALSE
-#define FALSE 0
-#endif
-
 // Simple D3DX Math simulation for OpenGL
 struct GLMATRIX {
     float m[4][4];
@@ -1046,9 +1034,6 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
         return S_OK; 
     }
 
-    #define D3DX_FILTER_NONE    1
-    #define D3DX_FILTER_LINEAR  2
-    #define D3DX_DEFAULT        ((UINT)-1)
     
     inline HRESULT D3DXCreateTextureFromFileInMemoryEx(LPDIRECT3DDEVICE8 pDevice, LPCVOID pSrcData, UINT SrcDataSize, UINT Width, UINT Height, UINT MipLevels, DWORD Usage, int Format, int Pool, DWORD Filter, DWORD MipFilter, GLCOLOR ColorKey, D3DXIMAGE_INFO* pSrcInfo, PALETTEENTRY* pPalette, LPDIRECT3DTEXTURE8* ppTexture) { *ppTexture = 0; return S_OK; }
     inline HRESULT D3DXCreateTexture(LPDIRECT3DDEVICE8 pDevice, UINT Width, UINT Height, UINT MipLevels, DWORD Usage, int Format, int Pool, LPDIRECT3DTEXTURE8* ppTexture) { *ppTexture = 0; return S_OK; }
@@ -1072,18 +1057,6 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     #define D3DFVF_TEXCOUNT_MASK 0xf00
     #define D3DFVF_TEXCOUNT_SHIFT 8
     
-    #define D3DRS_ZENABLE 7
-    #define D3DRS_FILLMODE 8
-    #define D3DRS_SHADEMODE 9
-    #define D3DRS_ZWRITEENABLE 14
-    #define D3DRS_ALPHATESTENABLE 15
-    #define D3DRS_SRCBLEND 19
-    #define D3DRS_DESTBLEND 20
-    #define D3DRS_CULLMODE 22
-    #define D3DRS_ZFUNC 23
-    #define D3DRS_ALPHAREF 24
-    #define D3DRS_ALPHAFUNC 25
-    #define D3DRS_ALPHABLENDENABLE 27
     #define D3DRS_LIGHTING 137
     #define D3DRS_TEXTUREFACTOR 60
     #define D3DTSS_COLORARG1 1
