@@ -521,6 +521,136 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
 
     
     inline IDirect3D8* Direct3DCreate8(UINT) { return new IDirect3D8(); }
+    struct IDirect3DTexture8 {
+        GLuint glId;
+        int width, height;
+        void* pLockedData;
+        IDirect3DTexture8() : glId(0), width(0), height(0), pLockedData(NULL) {}
+        HRESULT LockRect(UINT Level,D3DLOCKED_RECT* pLockedRect,const RECT* pRect,DWORD Flags) { 
+            if (!pLockedData) pLockedData = malloc(width * height * 4);
+            pLockedRect->pBits = pLockedData;
+            pLockedRect->Pitch = width * 4;
+            return S_OK; 
+        }
+        HRESULT UnlockRect(UINT Level) { 
+            if (glId && pLockedData) {
+                glBindTexture(GL_TEXTURE_2D, glId);
+                glTexSubImage2D(GL_TEXTURE_2D, Level, 0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pLockedData);
+            }
+            return S_OK; 
+        }
+        ULONG Release() { 
+            if (glId) glDeleteTextures(1, &glId);
+            if (pLockedData) free(pLockedData);
+            delete this;
+            return 0; 
+        }
+        HRESULT GetSurfaceLevel(UINT,LPDIRECT3DSURFACE8*) { return S_OK; }
+    };
+    struct IDirect3DSurface8 {
+        ULONG Release() { return 0; }
+    };
+    struct IDirect3DBaseTexture8 {
+        ULONG Release() { return 0; }
+    };
+    struct IDirect3DVertexBuffer8 {
+        GLuint glVbo;
+        UINT length;
+        void* pData;
+        IDirect3DVertexBuffer8(UINT len) : glVbo(0), length(len), pData(NULL) {
+            glGenBuffers(1, &glVbo);
+            pData = malloc(len);
+        }
+        HRESULT Lock(UINT OffsetToLock, UINT SizeToLock, BYTE** ppbData, DWORD Flags) { 
+            *ppbData = (BYTE*)pData + OffsetToLock;
+            return S_OK; 
+        }
+        HRESULT Unlock() { 
+            glBindBuffer(GL_ARRAY_BUFFER, glVbo);
+            glBufferData(GL_ARRAY_BUFFER, length, pData, GL_STATIC_DRAW);
+            glBindBuffer(GL_ARRAY_BUFFER, 0);
+            return S_OK; 
+        }
+        ULONG Release() { 
+            if (glVbo) glDeleteBuffers(1, &glVbo);
+            if (pData) free(pData);
+            delete this;
+            return 0; 
+        }
+    };
+    struct IDirect3DIndexBuffer8 {
+        GLuint glIbo;
+        UINT length;
+        void* pData;
+        IDirect3DIndexBuffer8(UINT len) : glIbo(0), length(len), pData(NULL) {
+            glGenBuffers(1, &glIbo);
+            pData = malloc(len);
+        }
+        HRESULT Lock(UINT OffsetToLock, UINT SizeToLock, BYTE** ppbData, DWORD Flags) { 
+            *ppbData = (BYTE*)pData + OffsetToLock;
+            return S_OK; 
+        }
+        HRESULT Unlock() { 
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, glIbo);
+            glBufferData(GL_ELEMENT_ARRAY_BUFFER, length, pData, GL_STATIC_DRAW);
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+            return S_OK; 
+        }
+        ULONG Release() { 
+            if (glIbo) glDeleteBuffers(1, &glIbo);
+            if (pData) free(pData);
+            delete this;
+            return 0; 
+        }
+    };
+    struct ID3DXMatrixStack {
+        std::vector<GLMATRIX> m_stack;
+        ID3DXMatrixStack() { m_stack.push_back(GLMATRIX()); }
+        
+        HRESULT Push() { m_stack.push_back(m_stack.back()); return S_OK; }
+        HRESULT Pop() { if (m_stack.size() > 1) m_stack.pop_back(); return S_OK; }
+        HRESULT LoadIdentity() { D3DXMatrixIdentity(&m_stack.back()); return S_OK; }
+        HRESULT LoadMatrix(const GLMATRIX* pMat) { m_stack.back() = *pMat; return S_OK; }
+        HRESULT MultMatrix(const GLMATRIX* pMat) { D3DXMatrixMultiply(&m_stack.back(), &m_stack.back(), pMat); return S_OK; }
+        HRESULT MultMatrixLocal(const GLMATRIX* pMat) { D3DXMatrixMultiply(&m_stack.back(), pMat, &m_stack.back()); return S_OK; }
+        HRESULT Scale(float x, float y, float z) { 
+            GLMATRIX s; D3DXMatrixScaling(&s, x, y, z);
+            MultMatrix(&s); return S_OK; 
+        }
+        HRESULT Translate(float x, float y, float z) {
+            GLMATRIX t; D3DXMatrixTranslation(&t, x, y, z);
+            MultMatrix(&t); return S_OK;
+        }
+        HRESULT RotateAxis(const GLVECTOR3* pV, float angle) {
+            // Rotation around axis implementation...
+            return S_OK;
+        }
+        HRESULT RotateAxisLocal(const GLVECTOR3* pV, float angle) {
+            return S_OK;
+        }
+        HRESULT RotateYawPitchRollLocal(float y, float p, float r) {
+            GLMATRIX m; D3DXMatrixRotationYawPitchRoll(&m, y, p, r);
+            MultMatrixLocal(&m); return S_OK;
+        }
+        GLMATRIX* GetTop() { return &m_stack.back(); }
+        ULONG Release() { delete this; return 0; }
+    };
+
+    inline HRESULT IDirect3D8::CreateDevice(UINT, int, HWND hWnd, DWORD, D3DPRESENT_PARAMETERS*, IDirect3DDevice8** ppDevice) {
+#ifndef ANDROID
+        HDC hDC = GetDC(hWnd);
+        static PIXELFORMATDESCRIPTOR pfd = {
+            sizeof(PIXELFORMATDESCRIPTOR), 1,
+            PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
+            PFD_TYPE_RGBA, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 8, 0,
+            PFD_MAIN_PLANE, 0, 0, 0, 0
+        };
+        int pixelFormat = ChoosePixelFormat(hDC, &pfd);
+        SetPixelFormat(hDC, pixelFormat, &pfd);
+        HGLRC hRC = wglCreateContext(hDC);
+        wglMakeCurrent(hDC, hRC);
+        *ppDevice = new IDirect3DDevice8();
+        (*ppDevice)->m_hDC = hDC;
     struct IDirect3DDevice8 {
 #ifndef ANDROID
         HDC m_hDC;
@@ -846,136 +976,7 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
         HRESULT GetTransform(DWORD type, GLMATRIX* mat) { return S_OK; }
     };
     inline IDirect3DDevice8* CreateAndroidDevice() { return new IDirect3DDevice8(); }
-    struct IDirect3DTexture8 {
-        GLuint glId;
-        int width, height;
-        void* pLockedData;
-        IDirect3DTexture8() : glId(0), width(0), height(0), pLockedData(NULL) {}
-        HRESULT LockRect(UINT Level,D3DLOCKED_RECT* pLockedRect,const RECT* pRect,DWORD Flags) { 
-            if (!pLockedData) pLockedData = malloc(width * height * 4);
-            pLockedRect->pBits = pLockedData;
-            pLockedRect->Pitch = width * 4;
-            return S_OK; 
-        }
-        HRESULT UnlockRect(UINT Level) { 
-            if (glId && pLockedData) {
-                glBindTexture(GL_TEXTURE_2D, glId);
-                glTexSubImage2D(GL_TEXTURE_2D, Level, 0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pLockedData);
-            }
-            return S_OK; 
-        }
-        ULONG Release() { 
-            if (glId) glDeleteTextures(1, &glId);
-            if (pLockedData) free(pLockedData);
-            delete this;
-            return 0; 
-        }
-        HRESULT GetSurfaceLevel(UINT,LPDIRECT3DSURFACE8*) { return S_OK; }
-    };
-    struct IDirect3DSurface8 {
-        ULONG Release() { return 0; }
-    };
-    struct IDirect3DBaseTexture8 {
-        ULONG Release() { return 0; }
-    };
-    struct IDirect3DVertexBuffer8 {
-        GLuint glVbo;
-        UINT length;
-        void* pData;
-        IDirect3DVertexBuffer8(UINT len) : glVbo(0), length(len), pData(NULL) {
-            glGenBuffers(1, &glVbo);
-            pData = malloc(len);
-        }
-        HRESULT Lock(UINT OffsetToLock, UINT SizeToLock, BYTE** ppbData, DWORD Flags) { 
-            *ppbData = (BYTE*)pData + OffsetToLock;
-            return S_OK; 
-        }
-        HRESULT Unlock() { 
-            glBindBuffer(GL_ARRAY_BUFFER, glVbo);
-            glBufferData(GL_ARRAY_BUFFER, length, pData, GL_STATIC_DRAW);
-            glBindBuffer(GL_ARRAY_BUFFER, 0);
-            return S_OK; 
-        }
-        ULONG Release() { 
-            if (glVbo) glDeleteBuffers(1, &glVbo);
-            if (pData) free(pData);
-            delete this;
-            return 0; 
-        }
-    };
-    struct IDirect3DIndexBuffer8 {
-        GLuint glIbo;
-        UINT length;
-        void* pData;
-        IDirect3DIndexBuffer8(UINT len) : glIbo(0), length(len), pData(NULL) {
-            glGenBuffers(1, &glIbo);
-            pData = malloc(len);
-        }
-        HRESULT Lock(UINT OffsetToLock, UINT SizeToLock, BYTE** ppbData, DWORD Flags) { 
-            *ppbData = (BYTE*)pData + OffsetToLock;
-            return S_OK; 
-        }
-        HRESULT Unlock() { 
-            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, glIbo);
-            glBufferData(GL_ELEMENT_ARRAY_BUFFER, length, pData, GL_STATIC_DRAW);
-            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-            return S_OK; 
-        }
-        ULONG Release() { 
-            if (glIbo) glDeleteBuffers(1, &glIbo);
-            if (pData) free(pData);
-            delete this;
-            return 0; 
-        }
-    };
-    struct ID3DXMatrixStack {
-        std::vector<GLMATRIX> m_stack;
-        ID3DXMatrixStack() { m_stack.push_back(GLMATRIX()); }
-        
-        HRESULT Push() { m_stack.push_back(m_stack.back()); return S_OK; }
-        HRESULT Pop() { if (m_stack.size() > 1) m_stack.pop_back(); return S_OK; }
-        HRESULT LoadIdentity() { D3DXMatrixIdentity(&m_stack.back()); return S_OK; }
-        HRESULT LoadMatrix(const GLMATRIX* pMat) { m_stack.back() = *pMat; return S_OK; }
-        HRESULT MultMatrix(const GLMATRIX* pMat) { D3DXMatrixMultiply(&m_stack.back(), &m_stack.back(), pMat); return S_OK; }
-        HRESULT MultMatrixLocal(const GLMATRIX* pMat) { D3DXMatrixMultiply(&m_stack.back(), pMat, &m_stack.back()); return S_OK; }
-        HRESULT Scale(float x, float y, float z) { 
-            GLMATRIX s; D3DXMatrixScaling(&s, x, y, z);
-            MultMatrix(&s); return S_OK; 
-        }
-        HRESULT Translate(float x, float y, float z) {
-            GLMATRIX t; D3DXMatrixTranslation(&t, x, y, z);
-            MultMatrix(&t); return S_OK;
-        }
-        HRESULT RotateAxis(const GLVECTOR3* pV, float angle) {
-            // Rotation around axis implementation...
-            return S_OK;
-        }
-        HRESULT RotateAxisLocal(const GLVECTOR3* pV, float angle) {
-            return S_OK;
-        }
-        HRESULT RotateYawPitchRollLocal(float y, float p, float r) {
-            GLMATRIX m; D3DXMatrixRotationYawPitchRoll(&m, y, p, r);
-            MultMatrixLocal(&m); return S_OK;
-        }
-        GLMATRIX* GetTop() { return &m_stack.back(); }
-        ULONG Release() { delete this; return 0; }
-    };
 
-    inline HRESULT IDirect3D8::CreateDevice(UINT, int, HWND hWnd, DWORD, D3DPRESENT_PARAMETERS*, IDirect3DDevice8** ppDevice) {
-#ifndef ANDROID
-        HDC hDC = GetDC(hWnd);
-        static PIXELFORMATDESCRIPTOR pfd = {
-            sizeof(PIXELFORMATDESCRIPTOR), 1,
-            PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
-            PFD_TYPE_RGBA, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 8, 0,
-            PFD_MAIN_PLANE, 0, 0, 0, 0
-        };
-        int pixelFormat = ChoosePixelFormat(hDC, &pfd);
-        SetPixelFormat(hDC, pixelFormat, &pfd);
-        HGLRC hRC = wglCreateContext(hDC);
-        wglMakeCurrent(hDC, hRC);
-        *ppDevice = new IDirect3DDevice8();
-        (*ppDevice)->m_hDC = hDC;
 #else
         *ppDevice = new IDirect3DDevice8();
 #endif
