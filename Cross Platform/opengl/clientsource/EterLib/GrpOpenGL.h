@@ -2,6 +2,7 @@
 
 // OpenGL Headers for Mobile (GLES2 default for high compatibility)
 #ifdef ANDROID
+    #include "../android_compat/windows.h"
     #include <GLES2/gl2.h>
     #include <GLES2/gl2ext.h>
 #else
@@ -24,12 +25,6 @@ typedef long HRESULT;
 #endif
 #ifndef SUCCEEDED
 #define SUCCEEDED(hr) (((HRESULT)(hr)) >= 0)
-#endif
-
-#ifdef ANDROID
-typedef const void* LPCVOID;
-typedef void* LPVOID;
-typedef struct { BYTE peRed; BYTE peGreen; BYTE peBlue; BYTE peFlags; } PALETTEENTRY;
 #endif
 
 typedef unsigned int UINT;
@@ -877,18 +872,6 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
         }
         GLMATRIX* GetTop() { return &m_stack.back(); }
         ULONG Release() { delete this; return 0; }
-    };
-    struct D3DVIEWPORT8 {
-        DWORD X, Y, Width, Height;
-        float MinZ, MaxZ;
-    };
-    struct D3DCAPS8 {
-        DWORD TextureCaps;
-        DWORD MaxTextureWidth, MaxTextureHeight;
-    };
-    struct D3DPRESENT_PARAMETERS {
-        UINT BackBufferWidth, BackBufferHeight;
-        int Windowed;
     };
 
     struct ID3DXBuffer {

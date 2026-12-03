@@ -36,6 +36,9 @@ typedef void* HMODULE;
 typedef void* HINSTANCE;
 typedef long LRESULT;
 typedef long HRESULT;
+typedef unsigned long ULONG;
+typedef size_t SIZE_T;
+typedef const char* LPCSTR;
 
 #define TRUE 1
 #define FALSE 0
@@ -92,6 +95,11 @@ typedef struct _PALETTEENTRY {
     BYTE peFlags;
 } PALETTEENTRY;
 
+typedef struct _D3DADAPTER_IDENTIFIER8 {
+    char Driver[512];
+    char Description[512];
+} D3DADAPTER_IDENTIFIER8;
+
 typedef struct _D3DVIEWPORT8 {
     DWORD       X;
     DWORD       Y;
@@ -109,8 +117,32 @@ typedef uint32_t D3DPOOL;
 #define D3DFMT_A8R8G8B8         21
 #define D3DPOOL_MANAGED         1
 
+#ifndef CreateDirectory
+#define CreateDirectory(path, security) ((BOOL)0)
+#endif
+
+typedef struct _D3DCAPS8 {
+    DWORD DeviceType, AdapterOrdinal, DevCaps, Caps2;
+    DWORD VertexProcessingCaps, PrimitiveMiscCaps, TextureAddressCaps;
+    DWORD TextureCaps, MaxTextureWidth, MaxTextureHeight;
+} D3DCAPS8;
+typedef struct _D3DPRESENT_PARAMETERS {
+    UINT BackBufferWidth, BackBufferHeight;
+    int Windowed;
+} D3DPRESENT_PARAMETERS;
 typedef struct IDirect3DDevice8 *LPDIRECT3DDEVICE8;
 typedef struct IDirect3DTexture8 *LPDIRECT3DTEXTURE8;
+typedef struct IDirect3DSurface8 *LPDIRECT3DSURFACE8;
+typedef struct IDirect3DVertexBuffer8 *LPDIRECT3DVERTEXBUFFER8;
+typedef struct IDirect3DIndexBuffer8 *LPDIRECT3DINDEXBUFFER8;
+
+#define D3DDEVCAPS_HWTRANSFORMANDLIGHT 0x00010000
+#define D3DCAPS2_CANRENDERWINDOWED 0x00080000
+#define D3DVTXPCAPS_DIRECTIONALLIGHTS 0x00000008
+#define D3DVTXPCAPS_POSITIONALLIGHTS 0x00000010
+#define D3DVTXPCAPS_TEXGEN 0x00000001
+#define D3DPMISCCAPS_CLIPTLVERTS 0x00000004
+#define D3DPTADDRESSCAPS_BORDER 0x00000008
 
 #ifdef __cplusplus
 }
