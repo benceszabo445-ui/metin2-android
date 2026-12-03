@@ -322,6 +322,7 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     #define D3DXPLANE GLPLANE
     #define D3DXVECTOR4 GLVECTOR4
     
+    #if 0
     inline HRESULT D3DXCreateTexture(LPDIRECT3DDEVICE8 pDevice, UINT Width, UINT Height, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, LPDIRECT3DTEXTURE8* ppTexture) {
         return pDevice->CreateTexture(Width, Height, MipLevels, Usage, Format, Pool, ppTexture);
     }
@@ -339,6 +340,7 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
         return pDevice->CreateTexture(256, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, ppTexture);
     }
 
+    #endif
     inline HRESULT D3DXLoadSurfaceFromSurface(LPDIRECT3DSURFACE8 pDestSurface, CONST PALETTEENTRY* pDestPalette, CONST RECT* pDestRect, LPDIRECT3DSURFACE8 pSrcSurface, CONST PALETTEENTRY* pSrcPalette, CONST RECT* pSrcRect, DWORD Filter, D3DCOLOR ColorKey) {
         return S_OK;
     }
@@ -437,7 +439,6 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
         ULONG Release() { delete this; return 0; }
     };
 
-    inline IDirect3DDevice8* CreateAndroidDevice() { return new IDirect3DDevice8(); }
     
     inline IDirect3D8* Direct3DCreate8(UINT) { return new IDirect3D8(); }
     struct IDirect3DDevice8 {
@@ -764,6 +765,7 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
         }
         HRESULT GetTransform(DWORD type, GLMATRIX* mat) { return S_OK; }
     };
+    inline IDirect3DDevice8* CreateAndroidDevice() { return new IDirect3DDevice8(); }
     struct IDirect3DTexture8 {
         GLuint glId;
         int width, height;
