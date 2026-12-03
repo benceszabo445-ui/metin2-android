@@ -42,6 +42,26 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Normalize Linux source path casing
+        working-directory: ${{ env.ANDROID_DIR }}/../clientsource
+        shell: python
+        run: |
+          import os
+          root = os.getcwd()
+          real = {}
+          for directory, dirs, files in os.walk(root):
+            for name in dirs + files:
+              relative = os.path.relpath(os.path.join(directory, name), root).replace(os.sep, '/')
+              real[relative.lower()] = relative
+          cmake_path = os.path.join(root, 'CMakeLists.txt')
+          text = open(cmake_path, encoding='utf-8', errors='replace').read().replace('\\', '/')
+          import re
+          def fix(match):
+            value = match.group(0)
+            return real.get(value.lower(), value)
+          text = re.sub(r'[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+', fix, text)
+          open(cmake_path, 'w', encoding='utf-8').write(text)
+
       - name: Build native ARM64 debug APK
         working-directory: ${{ env.ANDROID_DIR }}
         run: gradle --no-daemon --stacktrace :app:assembleDebug -Pandroid.injected.build.abi=${{ env.ABI }}
