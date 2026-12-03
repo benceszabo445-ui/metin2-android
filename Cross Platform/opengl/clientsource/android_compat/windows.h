@@ -129,6 +129,7 @@ typedef struct _D3DCAPS8 {
   DWORD TextureCaps, MaxTextureWidth, MaxTextureHeight;
 } D3DCAPS8;
 
+typedef struct _D3DLOCKED_RECT { int Pitch; void* pBits; } D3DLOCKED_RECT;
 typedef struct _D3DPRESENT_PARAMETERS {
   UINT BackBufferWidth, BackBufferHeight;
   int Windowed;
