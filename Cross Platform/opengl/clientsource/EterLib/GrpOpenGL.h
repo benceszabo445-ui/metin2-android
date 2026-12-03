@@ -1089,57 +1089,20 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     #define D3DVTXPCAPS_POSITIONALLIGHTS 0x00000010
     #define D3DVTXPCAPS_TEXGEN 0x00000040
     
-#ifndef ANDROID
     struct D3DADAPTER_IDENTIFIER8 {
         char Driver[512];
         char Description[512];
     };
-#endif
     
     #define D3DVS_VERSION(a,b) 0
     #define D3D_SDK_VERSION 0
     #define D3DX_PI 3.141592654f
     
     // Abstracting Device
-    typedef IDirect3DSurface8* LPDIRECT3DSURFACE8;
-    typedef IDirect3DVertexBuffer8* LPDIRECT3DVERTEXBUFFER8; // VBO
-    typedef IDirect3DIndexBuffer8* LPDIRECT3DINDEXBUFFER8; // IBO/EBO
     typedef ID3DXMesh* LPD3DXMESH;
-    
-    // D3D Enum Types Stubbed
-    typedef int D3DFORMAT;
-    typedef int D3DPRIMITIVETYPE;
-    typedef int D3DDEVTYPE;
-    typedef int D3DTEXTUREOP;
-    typedef int D3DRENDERSTATETYPE;
-    typedef int D3DTEXTURESTAGESTATETYPE;
-    typedef int D3DBLEND;
-    typedef int D3DCMPFUNC;
-    typedef int D3DCULL;
-    typedef int D3DLIGHTSTATETYPE;
-    typedef int D3DMATERIAL8;
-    typedef int D3DLIGHT8;
-    typedef int D3DCOLORVALUE;
-    typedef int D3DFILLMODE;
-    typedef int D3DMULTISAMPLE_TYPE;
-    typedef int D3DTRANSFORMSTATETYPE;
-    typedef int D3DBACKBUFFER_TYPE;
-    
-#ifndef ANDROID
-    struct D3DDISPLAYMODE {
-        UINT Width, Height, RefreshRate;
-        D3DFORMAT Format;
-    };
-#endif
-    
-    typedef IDirect3D8* LPDIRECT3D8;
-    typedef IDirect3DDevice8* LPDIRECT3DDEVICE8;
-    typedef IDirect3DTexture8* LPDIRECT3DTEXTURE8;
-    typedef IDirect3DBaseTexture8* LPDIRECT3DBaseTexture8;
     
     #define D3DCOLOR_XRGB(r,g,b) GLCOLOR{ (r)/255.f, (g)/255.f, (b)/255.f, 1.0f }
     #define D3DCOLOR_ARGB(a,r,g,b) GLCOLOR{ (r)/255.f, (g)/255.f, (b)/255.f, (a)/255.f }
-    #define PALETTEENTRY GLCOLOR
     
     typedef ID3DXBuffer* LPD3DXBUFFER;
     typedef void* LPD3DXMATRIXSTACK;
