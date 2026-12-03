@@ -80,9 +80,6 @@ typedef struct _SIZE {
   LONG cy;
 } SIZE, *PSIZE;
 
-#ifndef METIN2_ANDROID_D3D_COMPAT_TYPES
-#define METIN2_ANDROID_D3D_COMPAT_TYPES
-
 typedef struct _D3DXIMAGE_INFO {
   UINT Width, Height, Depth, MipLevels;
   uint32_t Format, ResourceType, ImageFileFormat;
@@ -103,8 +100,7 @@ typedef struct _D3DVIEWPORT8 {
 } D3DVIEWPORT8;
 
 typedef uint32_t D3DFORMAT;
-typedef uint32_t D3DCOLOR;
-typedef int D3DPOOL;
+typedef uint32_t D3DPOOL;
 typedef int D3DDEVTYPE;
 typedef int D3DPRIMITIVETYPE;
 typedef int D3DTEXTUREOP;
@@ -133,34 +129,19 @@ typedef struct _D3DCAPS8 {
   DWORD TextureCaps, MaxTextureWidth, MaxTextureHeight;
 } D3DCAPS8;
 
+typedef struct _D3DLOCKED_RECT { int Pitch; void* pBits; } D3DLOCKED_RECT;
 typedef struct _D3DPRESENT_PARAMETERS {
   UINT BackBufferWidth, BackBufferHeight;
   int Windowed;
 } D3DPRESENT_PARAMETERS;
 
-typedef struct _D3DLOCKED_RECT {
-  int Pitch;
-  void* pBits;
-} D3DLOCKED_RECT;
-
-typedef struct IDirect3D8 IDirect3D8;
-typedef struct IDirect3DDevice8 IDirect3DDevice8;
-typedef struct IDirect3DTexture8 IDirect3DTexture8;
-typedef struct IDirect3DBaseTexture8 IDirect3DBaseTexture8;
-typedef struct IDirect3DSurface8 IDirect3DSurface8;
-typedef struct IDirect3DVertexBuffer8 IDirect3DVertexBuffer8;
-typedef struct IDirect3DIndexBuffer8 IDirect3DIndexBuffer8;
-typedef IDirect3D8 *LPDIRECT3D8;
-typedef IDirect3DDevice8 *LPDIRECT3DDEVICE8;
-typedef IDirect3DTexture8 *LPDIRECT3DTEXTURE8;
-typedef IDirect3DBaseTexture8 *LPDIRECT3DBaseTexture8;
-typedef IDirect3DSurface8 *LPDIRECT3DSURFACE8;
-typedef IDirect3DVertexBuffer8 *LPDIRECT3DVERTEXBUFFER8;
-typedef IDirect3DIndexBuffer8 *LPDIRECT3DINDEXBUFFER8;
+typedef struct IDirect3DDevice8 *LPDIRECT3DDEVICE8;
+typedef struct IDirect3DTexture8 *LPDIRECT3DTEXTURE8;
+typedef struct IDirect3DSurface8 *LPDIRECT3DSURFACE8;
+typedef struct IDirect3DVertexBuffer8 *LPDIRECT3DVERTEXBUFFER8;
+typedef struct IDirect3DIndexBuffer8 *LPDIRECT3DINDEXBUFFER8;
 
 #define D3DX_DEFAULT ((UINT)-1)
-#define D3DX_DEFAULT_NONPOW2 ((UINT)-2)
-#define D3DFMT_UNKNOWN 0
 #define D3DFMT_A8R8G8B8 21
 #define D3DFMT_X8R8G8B8 22
 #define D3DFMT_D16 80
@@ -173,24 +154,10 @@ typedef IDirect3DIndexBuffer8 *LPDIRECT3DINDEXBUFFER8;
 #define D3DPMISCCAPS_CLIPTLVERTS 0x00000004
 #define D3DPTADDRESSCAPS_BORDER 0x00000008
 
-#define D3DRS_ZENABLE 7
-#define D3DRS_ZFUNC 23
-#define D3DRS_ALPHABLENDENABLE 27
-#define D3DRS_ZWRITEENABLE 14
-#define D3DRS_ALPHATESTENABLE 15
-#define D3DRS_ALPHAFUNC 25
-#define D3DRS_SRCBLEND 19
-#define D3DRS_DESTBLEND 20
-#define D3DRS_CULLMODE 22
-
-#define D3DBLEND_ZERO 1
-#define D3DBLEND_ONE 2
-#define D3DBLEND_SRCCOLOR 3
-#define D3DBLEND_SRCALPHA 5
-#define D3DBLEND_INVSRCALPHA 6
-#define D3DBLEND_INVDESTCOLOR 10
-
-#endif /* METIN2_ANDROID_D3D_COMPAT_TYPES */
+#ifndef CONST
+#define CONST const
+#endif
+typedef void* LPDIRECT3DBaseTexture8;
 
 #ifndef CreateDirectory
 #define CreateDirectory(path, security) ((BOOL)0)
