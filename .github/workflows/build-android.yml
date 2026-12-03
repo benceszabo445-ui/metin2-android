@@ -1,43 +1,72 @@
-name: Build Metin2 Android APK
+name: Native Android ARM64 bundle
 
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  build-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ANDROID_DIR: Cross Platform/opengl/android
+      ABI: arm64-v8a
     steps:
-      - name: Checkout Repository
+      - name: Checkout pinned source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
-      - name: Set up JDK 17
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: '17'
-          distribution: 'temurin'
 
-      - name: Setup Android NDK
-        uses: nttld/setup-ndk@v1
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android build tools
+        run: sdkmanager "platforms;android-33" "build-tools;33.0.1" "ndk;25.2.9519653" "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          ndk-version: r25c
+          gradle-version: '8.13'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.1.1'
+      - name: Build native ARM64 debug APK
+        working-directory: ${{ env.ANDROID_DIR }}
+        run: gradle --no-daemon --stacktrace :app:assembleDebug -Pandroid.injected.build.abi=${{ env.ABI }}
 
-      - name: Build with Gradle
-        working-directory: r10dev.net OPENGL-ITJA/android
+      - name: Verify native-only output and stage bundle
+        working-directory: ${{ env.ANDROID_DIR }}
         run: |
-          gradle assembleDebug --stacktrace
+          set -euo pipefail
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          native="app/build/intermediates/stripped_native_libs/debug/out/lib/${ABI}/libmetin2_mobile.so"
+          test -f "$apk"
+          test -f "$native"
+          if unzip -Z1 "$apk" | grep -Eq 'lib/(armeabi-v7a|x86|x86_64)/'; then
+            echo 'Unexpected non-ARM64 native library in APK' >&2
+            exit 1
+          fi
+          rm -rf bundle
+          mkdir -p bundle/native/"$ABI"
+          cp "$apk" bundle/metin2-arm64-debug.apk
+          cp "$native" bundle/native/"$ABI"/
+          sha256sum bundle/metin2-arm64-debug.apk bundle/native/"$ABI"/libmetin2_mobile.so > bundle/SHA256SUMS
+          cat > bundle/BUILD.txt <<BUILD
+          source_revision=${GITHUB_SHA}
+          abi=${ABI}
+          native_build=true
+          BUILD
 
-      - name: Upload APK
+      - name: Upload ARM64 bundle
         uses: actions/upload-artifact@v4
         with:
-          name: metin2-mobile-debug-apk
-          path: r10dev.net OPENGL-ITJA/android/app/build/outputs/apk/debug/*.apk
+          name: metin2-android-arm64-native-bundle
+          path: Cross Platform/opengl/android/bundle
+          if-no-files-found: error
