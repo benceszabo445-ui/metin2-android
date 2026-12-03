@@ -144,6 +144,14 @@ typedef struct IDirect3DIndexBuffer8 *LPDIRECT3DINDEXBUFFER8;
 #define D3DPMISCCAPS_CLIPTLVERTS 0x00000004
 #define D3DPTADDRESSCAPS_BORDER 0x00000008
 
+
+#ifndef CONST
+#define CONST const
+#endif
+typedef int D3DMULTISAMPLE_TYPE; typedef int D3DDEVTYPE; typedef int D3DPRIMITIVETYPE; typedef int D3DTEXTUREOP; typedef int D3DRENDERSTATETYPE; typedef int D3DTEXTURESTAGESTATETYPE; typedef int D3DBLEND; typedef int D3DCMPFUNC; typedef int D3DCULL; typedef int D3DLIGHTSTATETYPE; typedef int D3DCOLORVALUE; typedef int D3DFILLMODE; typedef int D3DTRANSFORMSTATETYPE; typedef int D3DBACKBUFFER_TYPE;
+typedef struct _D3DDISPLAYMODE { UINT Width, Height, RefreshRate; D3DFORMAT Format; } D3DDISPLAYMODE;
+typedef void* LPDIRECT3DBaseTexture8;
+
 #ifdef __cplusplus
 }
 #endif
