@@ -57,6 +57,15 @@
 
 /* get OS and architecture defines */
 #ifndef __LZODEFS_H_INCLUDED
+/* The Android compatibility windows.h defines _WIN32, which makes lzodefs
+ * select the Windows ABI even though the NDK target is POSIX/LP64. Pin the
+ * OS to POSIX for Android so lzodefs does not take the Win32 limits path.
+ */
+#if defined(__ANDROID__) && !defined(__LZO_OS_OVERRIDE)
+#  define __LZO_OS_OVERRIDE 1
+#  define LZO_OS_POSIX      1
+#  define LZO_INFO_OS       "posix"
+#endif
 #include <lzo/lzodefs.h>
 #endif
 
@@ -104,6 +113,14 @@ extern "C" {
 #    define LZO_UINT_MAX        0xffffffffffffffffull
 #    define LZO_INT_MAX         9223372036854775807LL
 #    define LZO_INT_MIN         (-1LL - LZO_INT_MAX)
+#  elif (LZO_ABI_LP64) /* Android aarch64 and other LP64 targets */
+     typedef unsigned long      lzo_uint;
+     typedef long               lzo_int;
+#    define LZO_TYPEOF_LZO_INT  LZO_TYPEOF_LONG
+#    define LZO_SIZEOF_LZO_INT  LZO_SIZEOF_LONG
+#    define LZO_UINT_MAX        ULONG_MAX
+#    define LZO_INT_MAX         LONG_MAX
+#    define LZO_INT_MIN         LONG_MIN
 #  elif (LZO_ABI_IP32L64) /* MIPS R5900 */
      typedef unsigned int       lzo_uint;
      typedef int                lzo_int;
