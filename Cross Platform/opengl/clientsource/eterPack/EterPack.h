@@ -4,9 +4,6 @@
 #include <list>
 #include <boost/unordered_map.hpp>
 #include <boost/shared_array.hpp>
-#ifdef ANDROID
-#include "../android_compat/windows.h"
-#endif
 
 #include "../eterBase/MappedFile.h"
 
