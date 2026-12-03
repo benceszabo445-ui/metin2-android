@@ -72,6 +72,7 @@ jobs:
           open(win, 'w', encoding='utf-8').write(w)
           if 'add_definitions(-DANDROID)' not in text:
             text = 'add_definitions(-DANDROID)\n' + text
+          text = 'add_compile_options(-include \"${CMAKE_CURRENT_SOURCE_DIR}/android_compat/windows.h\")\n' + text
           open(cmake_path, 'w', encoding='utf-8').write(text)
 
       - name: Build native ARM64 debug APK
