@@ -25,7 +25,6 @@ typedef uint16_t WORD;
 typedef uint8_t BYTE;
 typedef int HANDLE;
 typedef void* LPVOID;
-typedef const void* LPCVOID;
 typedef uint32_t UINT;
 typedef int32_t INT;
 typedef float FLOAT;
@@ -39,6 +38,10 @@ typedef long HRESULT;
 typedef unsigned long ULONG;
 typedef size_t SIZE_T;
 typedef const char* LPCSTR;
+typedef const void* LPCVOID;
+#ifndef CONST
+#define CONST const
+#endif
 
 #define TRUE 1
 #define FALSE 0
@@ -77,65 +80,71 @@ typedef struct _SIZE {
   LONG cy;
 } SIZE, *PSIZE;
 
-// D3D types for GrpOpenGL.h
 typedef struct _D3DXIMAGE_INFO {
-    UINT Width;
-    UINT Height;
-    UINT Depth;
-    UINT MipLevels;
-    uint32_t Format;
-    uint32_t ResourceType;
-    uint32_t ImageFileFormat;
+  UINT Width, Height, Depth, MipLevels;
+  uint32_t Format, ResourceType, ImageFileFormat;
 } D3DXIMAGE_INFO;
 
 typedef struct _PALETTEENTRY {
-    BYTE peRed;
-    BYTE peGreen;
-    BYTE peBlue;
-    BYTE peFlags;
+  BYTE peRed, peGreen, peBlue, peFlags;
 } PALETTEENTRY;
 
 typedef struct _D3DADAPTER_IDENTIFIER8 {
-    char Driver[512];
-    char Description[512];
+  char Driver[512];
+  char Description[512];
 } D3DADAPTER_IDENTIFIER8;
 
 typedef struct _D3DVIEWPORT8 {
-    DWORD       X;
-    DWORD       Y;
-    DWORD       Width;
-    DWORD       Height;
-    float       MinZ;
-    float       MaxZ;
+  DWORD X, Y, Width, Height;
+  float MinZ, MaxZ;
 } D3DVIEWPORT8;
 
-typedef uint32_t D3DCOLOR;
 typedef uint32_t D3DFORMAT;
 typedef uint32_t D3DPOOL;
+typedef int D3DDEVTYPE;
+typedef int D3DPRIMITIVETYPE;
+typedef int D3DTEXTUREOP;
+typedef int D3DRENDERSTATETYPE;
+typedef int D3DTEXTURESTAGESTATETYPE;
+typedef int D3DBLEND;
+typedef int D3DCMPFUNC;
+typedef int D3DCULL;
+typedef int D3DLIGHTSTATETYPE;
+typedef int D3DMATERIAL8;
+typedef int D3DLIGHT8;
+typedef int D3DCOLORVALUE;
+typedef int D3DFILLMODE;
+typedef int D3DMULTISAMPLE_TYPE;
+typedef int D3DTRANSFORMSTATETYPE;
+typedef int D3DBACKBUFFER_TYPE;
 
-#define D3DX_DEFAULT            ((UINT)-1)
-#define D3DFMT_A8R8G8B8         21
-#define D3DPOOL_MANAGED         1
-
-#ifndef CreateDirectory
-#define CreateDirectory(path, security) ((BOOL)0)
-#endif
+typedef struct _D3DDISPLAYMODE {
+  UINT Width, Height, RefreshRate;
+  D3DFORMAT Format;
+} D3DDISPLAYMODE;
 
 typedef struct _D3DCAPS8 {
-    DWORD DeviceType, AdapterOrdinal, DevCaps, Caps2;
-    DWORD VertexProcessingCaps, PrimitiveMiscCaps, TextureAddressCaps;
-    DWORD TextureCaps, MaxTextureWidth, MaxTextureHeight;
+  DWORD DeviceType, AdapterOrdinal, DevCaps, Caps2;
+  DWORD VertexProcessingCaps, PrimitiveMiscCaps, TextureAddressCaps;
+  DWORD TextureCaps, MaxTextureWidth, MaxTextureHeight;
 } D3DCAPS8;
+
 typedef struct _D3DPRESENT_PARAMETERS {
-    UINT BackBufferWidth, BackBufferHeight;
-    int Windowed;
+  UINT BackBufferWidth, BackBufferHeight;
+  int Windowed;
 } D3DPRESENT_PARAMETERS;
+
 typedef struct IDirect3DDevice8 *LPDIRECT3DDEVICE8;
 typedef struct IDirect3DTexture8 *LPDIRECT3DTEXTURE8;
 typedef struct IDirect3DSurface8 *LPDIRECT3DSURFACE8;
 typedef struct IDirect3DVertexBuffer8 *LPDIRECT3DVERTEXBUFFER8;
 typedef struct IDirect3DIndexBuffer8 *LPDIRECT3DINDEXBUFFER8;
 
+#define D3DX_DEFAULT ((UINT)-1)
+#define D3DFMT_A8R8G8B8 21
+#define D3DFMT_X8R8G8B8 22
+#define D3DFMT_D16 80
+#define D3DPOOL_MANAGED 1
 #define D3DDEVCAPS_HWTRANSFORMANDLIGHT 0x00010000
 #define D3DCAPS2_CANRENDERWINDOWED 0x00080000
 #define D3DVTXPCAPS_DIRECTIONALLIGHTS 0x00000008
@@ -144,13 +153,16 @@ typedef struct IDirect3DIndexBuffer8 *LPDIRECT3DINDEXBUFFER8;
 #define D3DPMISCCAPS_CLIPTLVERTS 0x00000004
 #define D3DPTADDRESSCAPS_BORDER 0x00000008
 
-
 #ifndef CONST
 #define CONST const
 #endif
 typedef int D3DMULTISAMPLE_TYPE; typedef int D3DDEVTYPE; typedef int D3DPRIMITIVETYPE; typedef int D3DTEXTUREOP; typedef int D3DRENDERSTATETYPE; typedef int D3DTEXTURESTAGESTATETYPE; typedef int D3DBLEND; typedef int D3DCMPFUNC; typedef int D3DCULL; typedef int D3DLIGHTSTATETYPE; typedef int D3DCOLORVALUE; typedef int D3DFILLMODE; typedef int D3DTRANSFORMSTATETYPE; typedef int D3DBACKBUFFER_TYPE;
 typedef struct _D3DDISPLAYMODE { UINT Width, Height, RefreshRate; D3DFORMAT Format; } D3DDISPLAYMODE;
 typedef void* LPDIRECT3DBaseTexture8;
+
+#ifndef CreateDirectory
+#define CreateDirectory(path, security) ((BOOL)0)
+#endif
 
 #ifdef __cplusplus
 }

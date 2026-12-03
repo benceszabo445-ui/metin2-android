@@ -14,8 +14,10 @@
 #include <string.h>
 #include <vector>
 
+#ifndef ANDROID
 #ifndef HRESULT
 typedef long HRESULT;
+#endif
 #endif
 #ifndef S_OK
 #define S_OK ((HRESULT)0L)
@@ -48,6 +50,74 @@ struct D3DXIMAGE_INFO {
     int ResourceType;
     int ImageFileFormat;
 };
+
+struct PALETTEENTRY {
+    BYTE peRed;
+    BYTE peGreen;
+    BYTE peBlue;
+    BYTE peFlags;
+};
+
+struct D3DADAPTER_IDENTIFIER8 {
+    char Driver[512];
+    char Description[512];
+};
+
+struct D3DVIEWPORT8 {
+    DWORD X, Y, Width, Height;
+    float MinZ, MaxZ;
+};
+
+typedef uint32_t D3DCOLOR;
+typedef int D3DFORMAT;
+typedef int D3DPOOL;
+typedef int D3DDEVTYPE;
+typedef int D3DPRIMITIVETYPE;
+typedef int D3DTEXTUREOP;
+typedef int D3DRENDERSTATETYPE;
+typedef int D3DTEXTURESTAGESTATETYPE;
+typedef int D3DBLEND;
+typedef int D3DCMPFUNC;
+typedef int D3DCULL;
+typedef int D3DLIGHTSTATETYPE;
+typedef int D3DMATERIAL8;
+typedef int D3DLIGHT8;
+typedef int D3DCOLORVALUE;
+typedef int D3DFILLMODE;
+typedef int D3DMULTISAMPLE_TYPE;
+typedef int D3DTRANSFORMSTATETYPE;
+typedef int D3DBACKBUFFER_TYPE;
+
+struct D3DDISPLAYMODE {
+    UINT Width, Height, RefreshRate;
+    D3DFORMAT Format;
+};
+
+struct D3DCAPS8 {
+    DWORD DeviceType, AdapterOrdinal, DevCaps, Caps2;
+    DWORD VertexProcessingCaps, PrimitiveMiscCaps, TextureAddressCaps;
+    DWORD TextureCaps, MaxTextureWidth, MaxTextureHeight;
+};
+
+struct D3DPRESENT_PARAMETERS {
+    UINT BackBufferWidth, BackBufferHeight;
+    int Windowed;
+};
+
+struct IDirect3D8;
+struct IDirect3DDevice8;
+struct IDirect3DTexture8;
+struct IDirect3DBaseTexture8;
+struct IDirect3DSurface8;
+struct IDirect3DVertexBuffer8;
+struct IDirect3DIndexBuffer8;
+typedef IDirect3D8* LPDIRECT3D8;
+typedef IDirect3DDevice8* LPDIRECT3DDEVICE8;
+typedef IDirect3DTexture8* LPDIRECT3DTEXTURE8;
+typedef IDirect3DBaseTexture8* LPDIRECT3DBaseTexture8;
+typedef IDirect3DSurface8* LPDIRECT3DSURFACE8;
+typedef IDirect3DVertexBuffer8* LPDIRECT3DVERTEXBUFFER8;
+typedef IDirect3DIndexBuffer8* LPDIRECT3DINDEXBUFFER8;
 
 // Simple D3DX Math simulation for OpenGL
 struct GLMATRIX {
@@ -324,7 +394,12 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     
     #if 0
     inline HRESULT D3DXCreateTexture(LPDIRECT3DDEVICE8 pDevice, UINT Width, UINT Height, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, LPDIRECT3DTEXTURE8* ppTexture) {
+#ifdef ANDROID
+        (void)pDevice; (void)Width; (void)Height; (void)MipLevels; (void)Usage; (void)Format; (void)Pool; (void)ppTexture;
+        return S_OK;
+#else
         return pDevice->CreateTexture(Width, Height, MipLevels, Usage, Format, Pool, ppTexture);
+#endif
     }
 
     inline HRESULT D3DXCreateTextureFromFileInMemoryEx(LPDIRECT3DDEVICE8 pDevice, LPCVOID pSrcData, UINT SrcDataSize, UINT Width, UINT Height, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, DWORD Filter, DWORD MipFilter, D3DCOLOR ColorKey, D3DXIMAGE_INFO* pSrcInfo, PALETTEENTRY* pPalette, LPDIRECT3DTEXTURE8* ppTexture) {
@@ -337,7 +412,12 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
             pSrcInfo->MipLevels = 1;
             pSrcInfo->Format = D3DFMT_A8R8G8B8;
         }
+#ifdef ANDROID
+        (void)pDevice; (void)ppTexture;
+        return S_OK;
+#else
         return pDevice->CreateTexture(256, 256, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, ppTexture);
+#endif
     }
 
     #endif
@@ -881,6 +961,27 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
         ULONG Release() { delete this; return 0; }
     };
 
+    inline HRESULT IDirect3D8::CreateDevice(UINT, int, HWND hWnd, DWORD, D3DPRESENT_PARAMETERS*, IDirect3DDevice8** ppDevice) {
+#ifndef ANDROID
+        HDC hDC = GetDC(hWnd);
+        static PIXELFORMATDESCRIPTOR pfd = {
+            sizeof(PIXELFORMATDESCRIPTOR), 1,
+            PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
+            PFD_TYPE_RGBA, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 8, 0,
+            PFD_MAIN_PLANE, 0, 0, 0, 0
+        };
+        int pixelFormat = ChoosePixelFormat(hDC, &pfd);
+        SetPixelFormat(hDC, pixelFormat, &pfd);
+        HGLRC hRC = wglCreateContext(hDC);
+        wglMakeCurrent(hDC, hRC);
+        *ppDevice = new IDirect3DDevice8();
+        (*ppDevice)->m_hDC = hDC;
+#else
+        *ppDevice = new IDirect3DDevice8();
+#endif
+        return S_OK;
+    }
+
     struct ID3DXBuffer {
         void* GetBufferPointer() { return 0; }
         DWORD GetBufferSize() { return 0; }
@@ -988,10 +1089,12 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     #define D3DVTXPCAPS_POSITIONALLIGHTS 0x00000010
     #define D3DVTXPCAPS_TEXGEN 0x00000040
     
+#ifndef ANDROID
     struct D3DADAPTER_IDENTIFIER8 {
         char Driver[512];
         char Description[512];
     };
+#endif
     
     #define D3DVS_VERSION(a,b) 0
     #define D3D_SDK_VERSION 0
@@ -1022,10 +1125,12 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     typedef int D3DTRANSFORMSTATETYPE;
     typedef int D3DBACKBUFFER_TYPE;
     
+#ifndef ANDROID
     struct D3DDISPLAYMODE {
         UINT Width, Height, RefreshRate;
         D3DFORMAT Format;
     };
+#endif
     
     typedef IDirect3D8* LPDIRECT3D8;
     typedef IDirect3DDevice8* LPDIRECT3DDEVICE8;
