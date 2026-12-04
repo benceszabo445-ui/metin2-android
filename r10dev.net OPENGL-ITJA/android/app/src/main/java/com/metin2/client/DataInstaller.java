@@ -48,10 +48,11 @@ final class DataInstaller {
 
     static void install(android.content.Context context, File dataDir, Progress progress) throws IOException {
         if (BuildConfig.M2_DATA_BUNDLED) {
-            android.content.res.AssetFileDescriptor fd = context.getAssets().openFd(BUNDLED_ASSET);
-            long total = fd.getLength();
-            fd.close();
-            extract(context.getAssets().open(BUNDLED_ASSET), total, dataDir, progress);
+            // Bundled ZIP assets may be compressed by aapt2, so openFd() is
+            // invalid for them. Read through AssetManager directly.
+            InputStream bundled = context.getAssets().open(
+                    BUNDLED_ASSET, android.content.res.AssetManager.ACCESS_STREAMING);
+            extract(bundled, -1, dataDir, progress);
             return;
         }
         HttpURLConnection conn = (HttpURLConnection) new URL(resolveDataUrl(BuildConfig.M2_DATA_URL)).openConnection();
