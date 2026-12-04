@@ -1,5 +1,5 @@
 #include "StdAfx.h"
-#include "Locale.h"
+#include "LocaleService.h"
 #include "WiseLogicXTrap.h"
 
 #ifdef XTRAP_CLIENT_ENABLE

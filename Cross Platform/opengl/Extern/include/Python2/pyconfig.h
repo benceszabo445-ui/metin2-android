@@ -74,10 +74,36 @@ WIN32 is still required for the locale module.
 #define HAVE_STRFTIME
 #define DONT_HAVE_SIG_ALARM
 #define DONT_HAVE_SIG_PAUSE
-#define LONG_BIT	32
-#define WORD_BIT 32
 #define PREFIX ""
 #define EXEC_PREFIX ""
+
+#ifdef __ANDROID__
+/* Android's 64-bit ABIs (arm64-v8a, x86_64) are LP64.  Provide the
+ * data-model values the Python 2.7 headers derive their fixed-width
+ * integer and format-string definitions from. */
+#define LONG_BIT 64
+#define WORD_BIT 32
+#define SIZEOF_SHORT 2
+#define SIZEOF_INT 4
+#define SIZEOF_LONG 8
+#define SIZEOF_LONG_LONG 8
+#define SIZEOF_DOUBLE 8
+#define SIZEOF_FLOAT 4
+#define SIZEOF_VOID_P 8
+#define SIZEOF_SIZE_T 8
+#define SIZEOF_OFF_T 8
+#define SIZEOF_TIME_T 8
+#define SIZEOF_FPOS_T 8
+#define SIZEOF_PID_T 4
+#define SIZEOF_PTHREAD_T 8
+#define SIZEOF_UINTPTR_T 8
+/* long long is spelled "long long" for GCC/Clang; the printf modifier
+ * is the standard C99 "ll" (not MSVC's "I64"). */
+#define PY_FORMAT_LONG_LONG "ll"
+#else
+#define LONG_BIT	32
+#define WORD_BIT 32
+#endif
 
 #ifndef __ANDROID__
 #define MS_WIN32 /* only support win32 and greater. */
@@ -315,10 +341,17 @@ typedef int pid_t;
 /* 64 bit ints are usually spelt __int64 unless compiler has overridden */
 #define HAVE_LONG_LONG 1
 #ifndef PY_LONG_LONG
-#	define PY_LONG_LONG __int64
-#	define PY_LLONG_MAX _I64_MAX
-#	define PY_LLONG_MIN _I64_MIN
-#	define PY_ULLONG_MAX _UI64_MAX
+#	ifdef __ANDROID__
+#		define PY_LONG_LONG long long
+#		define PY_LLONG_MAX __LONG_LONG_MAX__
+#		define PY_LLONG_MIN (-PY_LLONG_MAX-1)
+#		define PY_ULLONG_MAX (__LONG_LONG_MAX__*2ULL+1ULL)
+#	else
+#		define PY_LONG_LONG __int64
+#		define PY_LLONG_MAX _I64_MAX
+#		define PY_LLONG_MIN _I64_MIN
+#		define PY_ULLONG_MAX _UI64_MAX
+#	endif
 #endif
 
 /* For Windows the Python core is in a DLL by default.  Test
@@ -577,8 +610,17 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
 #define Py_USING_UNICODE
 
 /* Define as the size of the unicode type. */
+#ifdef __ANDROID__
+/* The Android libpython2.7 archive exports the UCS-4 (PyUnicodeUCS4_*)
+ * entry points, and wchar_t is 32-bit on Android.  Match that ABI. */
+#define Py_UNICODE_SIZE 4
+#ifndef PY_UNICODE_TYPE
+#define PY_UNICODE_TYPE Py_UCS4
+#endif
+#else
 /* This is enough for unicodeobject.h to do the "right thing" on Windows. */
 #define Py_UNICODE_SIZE 2
+#endif
 
 /* Use Python's own small-block memory-allocator. */
 #define WITH_PYMALLOC 1

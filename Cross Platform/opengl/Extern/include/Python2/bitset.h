@@ -11,14 +11,18 @@ extern "C" {
 #define BYTE unsigned char
 #endif
 
-typedef BYTE *bitset;
+/* The historical name "bitset" collides with std::bitset whenever a
+ * translation unit pulls the std namespace into global scope before
+ * including Python.h.  Keep the type name unique; the underlying type
+ * (and therefore the libpython ABI) is unchanged. */
+typedef BYTE *py_bitset;
 
-bitset newbitset(int nbits);
-void delbitset(bitset bs);
+py_bitset newbitset(int nbits);
+void delbitset(py_bitset bs);
 #define testbit(ss, ibit) (((ss)[BIT2BYTE(ibit)] & BIT2MASK(ibit)) != 0)
-int addbit(bitset bs, int ibit); /* Returns 0 if already set */
-int samebitset(bitset bs1, bitset bs2, int nbits);
-void mergebitset(bitset bs1, bitset bs2, int nbits);
+int addbit(py_bitset bs, int ibit); /* Returns 0 if already set */
+int samebitset(py_bitset bs1, py_bitset bs2, int nbits);
+void mergebitset(py_bitset bs1, py_bitset bs2, int nbits);
 
 #define BITSPERBYTE	(8*sizeof(BYTE))
 #define NBYTES(nbits)	(((nbits) + BITSPERBYTE - 1) / BITSPERBYTE)

@@ -18,7 +18,7 @@ typedef struct _AHNHS_TRANS_BUFFER
 #pragma pack(pop) // ���� alignment ����.
 #endif /* !USE_AHNLAB_HACKSHIELD */
 
-#include "Locale.h"
+#include "LocaleService.h"
 #include "../gamelib/RaceData.h"
 #include "../gamelib/ItemData.h"
 

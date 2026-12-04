@@ -1,5 +1,5 @@
 #include "StdAfx.h"
-#include "Locale.h"
+#include "LocaleService.h"
 #include "PythonApplication.h"
 #include "resource.h"
 #include "../eterBase/CRC32.h"

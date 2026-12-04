@@ -310,7 +310,7 @@
     <ClInclude Include="AbstractChat.h" />
     <ClInclude Include="AbstractPlayer.h" />
     <ClInclude Include="AbstractSingleton.h" />
-    <ClInclude Include="Locale.h" />
+    <ClInclude Include="LocaleService.h" />
     <ClInclude Include="Locale_inc.h" />
     <ClInclude Include="Locale_inc_BR.h" />
     <ClInclude Include="Locale_inc_CA.h" />

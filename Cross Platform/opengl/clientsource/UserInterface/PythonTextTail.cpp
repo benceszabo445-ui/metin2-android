@@ -7,7 +7,7 @@
 #include "PythonTextTail.h"
 #include "PythonCharacterManager.h"
 #include "PythonGuild.h"
-#include "Locale.h"
+#include "LocaleService.h"
 #include "MarkManager.h"
 
 const D3DXCOLOR c_TextTail_Player_Color = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);

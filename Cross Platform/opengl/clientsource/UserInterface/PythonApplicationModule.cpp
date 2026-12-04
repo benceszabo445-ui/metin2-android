@@ -2,7 +2,7 @@
 #include "Resource.h"
 #include "PythonApplication.h"
 #include "../EterLib/Camera.h"
-#include "Locale.h"
+#include "LocaleService.h"
 #include "../GameLib/GameLibDefines.h"
 
 extern bool PERF_CHECKER_RENDER_GAME;

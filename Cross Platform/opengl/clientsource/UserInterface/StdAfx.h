@@ -31,7 +31,7 @@
 #include <qedit.h>
 #endif
 
-#include "Locale.h"
+#include "LocaleService.h"
 
 #include "GameType.h"
 extern DWORD __DEFAULT_CODE_PAGE__;

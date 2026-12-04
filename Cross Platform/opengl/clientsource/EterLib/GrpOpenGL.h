@@ -233,6 +233,29 @@ inline GLMATRIX* D3DXMatrixOrthoOffCenterRH(GLMATRIX* pOut, float l, float r, fl
     if (t != b) pOut->m[3][1] = (t + b) / (b - t);
     return pOut; 
 }
+
+// D3D format/pool/filter values must be available to the compatibility
+// helpers below, which are defined before the historical block lower in
+// this header.
+#ifndef D3DFMT_A8R8G8B8
+#define D3DFMT_A8R8G8B8 21
+#endif
+#ifndef D3DFMT_X8R8G8B8
+#define D3DFMT_X8R8G8B8 22
+#endif
+#ifndef D3DFMT_D16
+#define D3DFMT_D16 80
+#endif
+#ifndef D3DPOOL_MANAGED
+#define D3DPOOL_MANAGED 1
+#endif
+#ifndef D3DX_FILTER_NONE
+#define D3DX_FILTER_NONE 1
+#endif
+#ifndef D3DX_FILTER_LINEAR
+#define D3DX_FILTER_LINEAR 2
+#endif
+
 inline HRESULT D3DXGetImageInfoFromFileInMemory(LPCVOID pSrcData, UINT SrcDataSize, D3DXIMAGE_INFO* pSrcInfo) {
     if (pSrcInfo) {
         pSrcInfo->Width = 256; pSrcInfo->Height = 256; pSrcInfo->Format = D3DFMT_A8R8G8B8;
@@ -272,25 +295,6 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
 // Map D3D names to our OpenGL simulation if ENABLE_OPENGL is on
 #define D3DX_DEFAULT ((UINT)-1)
 #define D3DX_DEFAULT_NONPOW2 ((UINT)-2)
-
-#ifndef D3DFMT_A8R8G8B8
-#define D3DFMT_A8R8G8B8 21
-#endif
-#ifndef D3DFMT_X8R8G8B8
-#define D3DFMT_X8R8G8B8 22
-#endif
-#ifndef D3DFMT_D16
-#define D3DFMT_D16 80
-#endif
-#ifndef D3DPOOL_MANAGED
-#define D3DPOOL_MANAGED 1
-#endif
-#ifndef D3DX_FILTER_NONE
-#define D3DX_FILTER_NONE 1
-#endif
-#ifndef D3DX_FILTER_LINEAR
-#define D3DX_FILTER_LINEAR 2
-#endif
 
 // D3D8 capability and render-state values used by the compatibility device.
 #ifndef D3DDEVCAPS_HWTRANSFORMANDLIGHT
