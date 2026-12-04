@@ -63,6 +63,9 @@ jobs:
           for directory, dirs, files in os.walk(root, topdown=False):
             for name in dirs + files:
               lowered = name[:1].lower() + name[1:] if name else name
+              # Do not shadow the system locale.h with UserInterface/Locale.h.
+              if name == 'Locale.h' or lowered == 'locale.h':
+                continue
               if lowered != name and not os.path.lexists(os.path.join(directory, lowered)):
                 try: os.symlink(name, os.path.join(directory, lowered))
                 except OSError: pass
