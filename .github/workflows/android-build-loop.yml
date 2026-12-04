@@ -18,15 +18,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run build-android.yml --repo "${GITHUB_REPOSITORY}" --ref main
 
-      - name: Dispatch HardMobile bundle when credentials exist
+      - name: Dispatch HardMobile bundle
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh secret list --repo "${GITHUB_REPOSITORY}" | grep -q '^HARDMT2_PRIVATE_TOKEN'; then
-            gh workflow run build-hardmobile-bundle.yml --repo "${GITHUB_REPOSITORY}" --ref main
-          else
-            echo 'HARDMT2_PRIVATE_TOKEN is not configured; native loop continues.'
-          fi
+        run: gh workflow run build-hardmobile-bundle.yml --repo "${GITHUB_REPOSITORY}" --ref main
 
       - name: Wait for dispatched builds
         env:
