@@ -1,0 +1,44 @@
+name: Android build loop
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 * * * *'
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  dispatch-and-monitor:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Dispatch native build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build-android.yml --repo "${GITHUB_REPOSITORY}" --ref main
+
+      - name: Dispatch HardMobile bundle when credentials exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh secret list --repo "${GITHUB_REPOSITORY}" | grep -q '^HARDMT2_PRIVATE_TOKEN'; then
+            gh workflow run build-hardmobile-bundle.yml --repo "${GITHUB_REPOSITORY}" --ref main
+          else
+            echo 'HARDMT2_PRIVATE_TOKEN is not configured; native loop continues.'
+          fi
+
+      - name: Wait for dispatched builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            sleep 20
+            runs=$(gh run list --repo "${GITHUB_REPOSITORY}" --limit 8 --json databaseId,name,status,conclusion,headSha)
+            echo "$runs"
+            if echo "$runs" | jq -e '[.[] | select(.name == "Native Android ARM64 bundle" and .status == "in_progress")] | length == 0' >/dev/null && \
+               echo "$runs" | jq -e '[.[] | select(.name == "HardMobile ARM64 data bundle" and .status == "in_progress")] | length == 0' >/dev/null; then
+              exit 0
+            fi
+          done
+          echo 'Builds still running; next scheduled loop will continue monitoring.'
