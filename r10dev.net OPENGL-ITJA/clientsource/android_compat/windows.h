@@ -32,6 +32,32 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <sys/ioctl.h>
+#if defined(__GNUC__) || defined(__clang__)
+  #include_next <locale.h>
+#else
+  #include <locale.h>
+#endif
+#ifndef LC_COLLATE_MASK
+#define LC_COLLATE_MASK  (1 << 0)
+#endif
+#ifndef LC_CTYPE_MASK
+#define LC_CTYPE_MASK    (1 << 1)
+#endif
+#ifndef LC_MONETARY_MASK
+#define LC_MONETARY_MASK (1 << 2)
+#endif
+#ifndef LC_NUMERIC_MASK
+#define LC_NUMERIC_MASK  (1 << 3)
+#endif
+#ifndef LC_TIME_MASK
+#define LC_TIME_MASK     (1 << 4)
+#endif
+#ifndef LC_MESSAGES_MASK
+#define LC_MESSAGES_MASK (1 << 5)
+#endif
+#ifndef uselocale
+  #define uselocale(locale_value) (locale_value)
+#endif
 
 #define WIN32_LEAN_AND_MEAN
 #ifndef _CRT_SECURE_NO_WARNINGS
