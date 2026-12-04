@@ -1,0 +1,130 @@
+name: HardMobile ARM64 data bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_DIR: r10dev.net OPENGL-ITJA/android
+  ABI: arm64-v8a
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout client and submodules
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Android SDK and NDK
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.1" "ndk;25.2.9519653" "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Download private HardMobile reference data
+        env:
+          GH_TOKEN: ${{ secrets.HARDMT2_PRIVATE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "${GH_TOKEN:-}" || { echo 'HARDMT2_PRIVATE_TOKEN repository secret is required' >&2; exit 1; }
+          mkdir -p private-data
+          gh release download reference-2026-11-29 \
+            --repo feedpie/hardmt2-private \
+            --pattern android-game-data.tar.zst \
+            --dir private-data
+          sha256sum private-data/android-game-data.tar.zst
+          mkdir -p hardmobile-data
+          tar --zstd -xf private-data/android-game-data.tar.zst -C hardmobile-data
+          test -d hardmobile-data/game_data/pack
+          test -f hardmobile-data/game_data/pack/root.eix
+          test -f hardmobile-data/game_data/pack/root.epk
+
+      - name: Build HardMobile client data archive
+        run: |
+          set -euo pipefail
+          mkdir -p bundle-data
+          (cd hardmobile-data/game_data && zip -q -1 -r "$GITHUB_WORKSPACE/bundle-data/m2data-2.zip" .)
+          unzip -Z1 bundle-data/m2data-2.zip | grep -Fx 'pack/root.eix'
+          unzip -Z1 bundle-data/m2data-2.zip | grep -Fx 'pack/root.epk'
+          sha256sum bundle-data/m2data-2.zip > bundle-data/SHA256SUMS
+
+      - name: Normalize Linux source path casing
+        working-directory: ${{ env.ANDROID_DIR }}/../clientsource
+        shell: python
+        run: |
+          import os
+          root = os.getcwd()
+          for directory, dirs, files in os.walk(root, topdown=False):
+            for name in dirs + files:
+              lowered = name[:1].lower() + name[1:] if name else name
+              if name == 'Locale.h' or lowered == 'locale.h' or lowered == name:
+                continue
+              target = os.path.join(directory, lowered)
+              if not os.path.lexists(target):
+                try: os.symlink(name, target)
+                except OSError: pass
+
+      - name: Build bundled ARM64 APK
+        working-directory: ${{ env.ANDROID_DIR }}
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --stacktrace :app:assembleDebug \
+            -Pm2profile=phone-bundled \
+            -Pm2abi=${{ env.ABI }} \
+            -Pm2dataAssets="$GITHUB_WORKSPACE/bundle-data"
+
+      - name: Verify real bundled output
+        working-directory: ${{ env.ANDROID_DIR }}
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          native=app/build/intermediates/stripped_native_libs/debug/out/lib/${ABI}/libmetin2_mobile.so
+          test -f "$apk"
+          test -f "$native"
+          unzip -Z1 "$apk" | grep -Fx 'lib/arm64-v8a/libmetin2_mobile.so'
+          if unzip -Z1 "$apk" | grep -Eiq 'Touch Event|Native Engine Initialized|glClearColor'; then
+            echo 'fallback/demo marker found' >&2
+            exit 1
+          fi
+          mkdir -p bundle
+          cp "$apk" bundle/metin2-hardmobile-arm64-debug.apk
+          cp "$native" bundle/libmetin2_mobile-arm64-v8a.so
+          cp "$GITHUB_WORKSPACE/bundle-data/m2data-2.zip" bundle/
+          sha256sum bundle/* > bundle/SHA256SUMS
+          cat > bundle/BUILD.txt <<BUILD
+          source_revision=${GITHUB_SHA}
+          abi=${ABI}
+          hardmobile_data=true
+          native_build=true
+          endpoint_profile=phone-bundled
+          BUILD
+
+      - name: Upload HardMobile ARM64 bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: metin2-android-hardmobile-arm64-bundle
+          path: |
+            r10dev.net OPENGL-ITJA/android/bundle
+            bundle-data/SHA256SUMS
+          if-no-files-found: error
