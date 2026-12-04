@@ -54,6 +54,9 @@ jobs:
               if lowered != name and not os.path.exists(os.path.join(directory, lowered)):
                 try: os.symlink(name, os.path.join(directory, lowered))
                 except OSError: pass
+              if name == 'MilesLib' and not os.path.exists(os.path.join(directory, 'milesLib')):
+                try: os.symlink(name, os.path.join(directory, 'milesLib'))
+                except OSError: pass
           real = {}
           for directory, dirs, files in os.walk(root):
             for name in dirs + files:
@@ -68,6 +71,12 @@ jobs:
           if 'add_definitions(-DANDROID)' not in text:
             text = 'add_definitions(-DANDROID)\n' + text
           text = 'add_compile_options(-fdeclspec -fms-extensions)\n' + text
+          # Normalize legacy Android source casing and LP64 global operators.
+          for rel in ['eterBase/Pool.h','EterBase/Pool.h']:
+            pp=os.path.join(root,rel)
+            if os.path.exists(pp):
+              q=open(pp,encoding='latin-1').read().replace('operator new(unsigned int','operator new(size_t')
+              open(pp,'w',encoding='latin-1').write(q)
           open(cmake_path, 'w', encoding='utf-8').write(text)
 
       - name: Build native ARM64 debug APK
