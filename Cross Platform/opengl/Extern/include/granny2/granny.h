@@ -212,7 +212,7 @@
 #define GRANNY_CALLBACK(ret) ret
 #define GRANNY_DYNIMPDATA(type) type
 #define GRANNY_DYNEXPDATA(type) type
-#if defined(ANDROID_ARM64)
+#if defined(ANDROID_ARM64) || defined(__aarch64__) || defined(__arm64__)
 #undef  GRANNY_64BIT_PTR
 #define GRANNY_64BIT_PTR 1
 // The second clause detects NaCl, which is x64 with 32 bit pointers.                                                            
@@ -375,8 +375,10 @@ typedef granny_real32 granny_matrix_3x4[3][4];
 #define RR_NUMBERNAME(name) RR_STRING_JOIN(name,__LINE__)
 #endif
 
+#ifndef GrannyTypeSizeCheck
 #define GrannyTypeSizeCheck(expr)                              \
     typedef int RR_NUMBERNAME(GrannyTypeSizeCheck_) [(expr) ? 1 : -1]
+#endif
 
 // An integer big enough to store a pointer or a memory offset You
 // can't store these in files either, hence the "x" on the end.  Note

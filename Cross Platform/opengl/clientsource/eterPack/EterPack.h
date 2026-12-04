@@ -189,8 +189,8 @@ protected:
 
 private:
 	void				__CreateFileNameKey_Panama(const char* filename, BYTE* key, unsigned int keySize);
-	bool				__Decrypt_Panama(const char* filename, const BYTE* data, SIZE_T dataSize, CLZObject& zObj);
-	bool				__Encrypt_Panama(const char* filename, const BYTE* data, SIZE_T dataSize, CLZObject& zObj);
+	bool				__Decrypt_Panama(const char* filename, const BYTE* data, size_t dataSize, CLZObject& zObj);
+	bool				__Encrypt_Panama(const char* filename, const BYTE* data, size_t dataSize, CLZObject& zObj);
 	std::string			m_stIV_Panama;
 
 	//private:

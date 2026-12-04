@@ -1431,7 +1431,7 @@ void CEterPack::__CreateFileNameKey_Panama(const char* filename, BYTE* key, unsi
 // Ű ���� �Ϸ�
 }
 
-bool CEterPack::__Encrypt_Panama(const char* filename, const BYTE* data, SIZE_T dataSize, CLZObject& zObj)
+bool CEterPack::__Encrypt_Panama(const char* filename, const BYTE* data, size_t dataSize, CLZObject& zObj)
 {
 	if (32 != m_stIV_Panama.length())
 	{
@@ -1488,7 +1488,7 @@ bool CEterPack::__Encrypt_Panama(const char* filename, const BYTE* data, SIZE_T 
 	return true;
 }
 
-bool CEterPack::__Decrypt_Panama(const char* filename, const BYTE* data, SIZE_T dataSize, CLZObject& zObj)
+bool CEterPack::__Decrypt_Panama(const char* filename, const BYTE* data, size_t dataSize, CLZObject& zObj)
 {
 	if (32 != m_stIV_Panama.length())
 	{

@@ -90,7 +90,7 @@ void				MyCreateDirectory(const char* path);
 void				RemoveAllDirectory(const char* c_szDirectoryName);
 bool				SplitLine(const char* c_szLine, const char* c_szDelimeter, std::vector<std::string>* pkVec_strToken);
 const char* _getf(const char* c_szFormat, ...);
-PCHAR* CommandLineToArgv(PCHAR CmdLine, int* _argc);
+char** CommandLineToArgv(char* CmdLine, int* _argc);
 
 template<typename T>
 T EL_DegreeToRadian(T degree)
@@ -129,7 +129,7 @@ void string_join(const std::string& sep, const C& container, std::string* ret)
 
 	// calculate string sequence
 	{
-		for (C::const_iterator i = container.begin(); i != container.end(); ++i)
+		for (typename C::const_iterator i = container.begin(); i != container.end(); ++i)
 			capacity += (*i).length();
 	}
 
@@ -138,8 +138,8 @@ void string_join(const std::string& sep, const C& container, std::string* ret)
 
 	// join strings
 	{
-		C::const_iterator cur = container.begin();
-		C::const_iterator end = container.end();
+		typename C::const_iterator cur = container.begin();
+		typename C::const_iterator end = container.end();
 		--end;
 
 		while (cur != end)

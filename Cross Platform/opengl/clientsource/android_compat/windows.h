@@ -8,15 +8,32 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <clocale>
+
+#ifndef LC_COLLATE_MASK
+#define LC_COLLATE_MASK  (1 << 0)
+#endif
+#ifndef LC_CTYPE_MASK
+#define LC_CTYPE_MASK    (1 << 1)
+#endif
+#ifndef LC_MONETARY_MASK
+#define LC_MONETARY_MASK (1 << 2)
+#endif
+#ifndef LC_NUMERIC_MASK
+#define LC_NUMERIC_MASK  (1 << 3)
+#endif
+#ifndef LC_TIME_MASK
+#define LC_TIME_MASK     (1 << 4)
+#endif
+#ifndef LC_MESSAGES_MASK
+#define LC_MESSAGES_MASK (1 << 5)
+#endif
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define WIN32_LEAN_AND_MEAN
-#ifndef _WIN32
-#define _WIN32
-#endif
 
 typedef int BOOL;
 typedef int32_t LONG;
@@ -37,6 +54,7 @@ typedef long LRESULT;
 typedef long HRESULT;
 typedef unsigned long ULONG;
 typedef size_t SIZE_T;
+typedef char* PCHAR;
 typedef const char* LPCSTR;
 typedef const void* LPCVOID;
 #ifndef CONST
@@ -80,10 +98,13 @@ typedef struct _SIZE {
   LONG cy;
 } SIZE, *PSIZE;
 
+#ifndef _D3DXIMAGE_INFO_DEFINED
+#define _D3DXIMAGE_INFO_DEFINED
 typedef struct _D3DXIMAGE_INFO {
   UINT Width, Height, Depth, MipLevels;
   uint32_t Format, ResourceType, ImageFileFormat;
 } D3DXIMAGE_INFO;
+#endif
 
 typedef struct _PALETTEENTRY {
   BYTE peRed, peGreen, peBlue, peFlags;
@@ -118,10 +139,8 @@ typedef int D3DMULTISAMPLE_TYPE;
 typedef int D3DTRANSFORMSTATETYPE;
 typedef int D3DBACKBUFFER_TYPE;
 
-typedef struct _D3DDISPLAYMODE {
-  UINT Width, Height, RefreshRate;
-  D3DFORMAT Format;
-} D3DDISPLAYMODE;
+
+typedef struct _D3DDISPLAYMODE { UINT Width, Height, RefreshRate; D3DFORMAT Format; } D3DDISPLAYMODE;
 
 typedef struct _D3DCAPS8 {
   DWORD DeviceType, AdapterOrdinal, DevCaps, Caps2;
@@ -140,19 +159,6 @@ typedef struct IDirect3DTexture8 *LPDIRECT3DTEXTURE8;
 typedef struct IDirect3DSurface8 *LPDIRECT3DSURFACE8;
 typedef struct IDirect3DVertexBuffer8 *LPDIRECT3DVERTEXBUFFER8;
 typedef struct IDirect3DIndexBuffer8 *LPDIRECT3DINDEXBUFFER8;
-
-#define D3DX_DEFAULT ((UINT)-1)
-#define D3DFMT_A8R8G8B8 21
-#define D3DFMT_X8R8G8B8 22
-#define D3DFMT_D16 80
-#define D3DPOOL_MANAGED 1
-#define D3DDEVCAPS_HWTRANSFORMANDLIGHT 0x00010000
-#define D3DCAPS2_CANRENDERWINDOWED 0x00080000
-#define D3DVTXPCAPS_DIRECTIONALLIGHTS 0x00000008
-#define D3DVTXPCAPS_POSITIONALLIGHTS 0x00000010
-#define D3DVTXPCAPS_TEXGEN 0x00000001
-#define D3DPMISCCAPS_CLIPTLVERTS 0x00000004
-#define D3DPTADDRESSCAPS_BORDER 0x00000008
 
 #ifndef CONST
 #define CONST const

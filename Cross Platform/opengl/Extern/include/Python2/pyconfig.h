@@ -55,7 +55,9 @@ WIN32 is still required for the locale module.
 
 /* Windows CE does not have these */
 #ifndef MS_WINCE
+#ifndef __ANDROID__
 #define HAVE_IO_H
+#endif
 #define HAVE_SYS_UTIME_H
 #define HAVE_TEMPNAM
 #define HAVE_TMPFILE
@@ -64,7 +66,7 @@ WIN32 is still required for the locale module.
 #define HAVE_STRERROR
 #endif
 
-#ifdef HAVE_IO_H
+#if defined(HAVE_IO_H) && !defined(__ANDROID__)
 #include <io.h>
 #endif
 
@@ -77,8 +79,10 @@ WIN32 is still required for the locale module.
 #define PREFIX ""
 #define EXEC_PREFIX ""
 
+#ifndef __ANDROID__
 #define MS_WIN32 /* only support win32 and greater. */
 #define MS_WINDOWS
+#endif
 #ifndef PYTHONPATH
 #	define PYTHONPATH ".\\DLLs;.\\lib;.\\lib\\plat-win;.\\lib\\lib-tk"
 #endif

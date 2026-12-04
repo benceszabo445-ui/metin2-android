@@ -1,5 +1,8 @@
 #pragma once
 
+#ifdef __ANDROID__
+#include "../android_compat/windows.h"
+#endif
 #include "Locale_inc.h"
 
 bool		LocaleService_IsYMIR();

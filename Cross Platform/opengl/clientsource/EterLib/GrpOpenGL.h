@@ -273,12 +273,79 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
 #define D3DX_DEFAULT ((UINT)-1)
 #define D3DX_DEFAULT_NONPOW2 ((UINT)-2)
 
+#ifndef D3DFMT_A8R8G8B8
 #define D3DFMT_A8R8G8B8 21
+#endif
+#ifndef D3DFMT_X8R8G8B8
 #define D3DFMT_X8R8G8B8 22
+#endif
+#ifndef D3DFMT_D16
 #define D3DFMT_D16 80
+#endif
+#ifndef D3DPOOL_MANAGED
 #define D3DPOOL_MANAGED 1
+#endif
+#ifndef D3DX_FILTER_NONE
 #define D3DX_FILTER_NONE 1
+#endif
+#ifndef D3DX_FILTER_LINEAR
 #define D3DX_FILTER_LINEAR 2
+#endif
+
+// D3D8 capability and render-state values used by the compatibility device.
+#ifndef D3DDEVCAPS_HWTRANSFORMANDLIGHT
+#define D3DDEVCAPS_HWTRANSFORMANDLIGHT 0x00000010
+#endif
+#ifndef D3DDEVCAPS_PUREDEVICE
+#define D3DDEVCAPS_PUREDEVICE 0x00000010
+#endif
+#ifndef D3DCAPS2_CANRENDERWINDOWED
+#define D3DCAPS2_CANRENDERWINDOWED 0x00080000
+#endif
+#ifndef D3DVTXPCAPS_DIRECTIONALLIGHTS
+#define D3DVTXPCAPS_DIRECTIONALLIGHTS 0x00000008
+#endif
+#ifndef D3DVTXPCAPS_POSITIONALLIGHTS
+#define D3DVTXPCAPS_POSITIONALLIGHTS 0x00000010
+#endif
+#ifndef D3DVTXPCAPS_TEXGEN
+#define D3DVTXPCAPS_TEXGEN 0x00000040
+#endif
+#ifndef D3DPMISCCAPS_CLIPTLVERTS
+#define D3DPMISCCAPS_CLIPTLVERTS 0x00000100
+#endif
+#ifndef D3DPTADDRESSCAPS_BORDER
+#define D3DPTADDRESSCAPS_BORDER 0x00000080
+#endif
+
+#ifndef D3DRS_ZENABLE
+#define D3DRS_ZENABLE 7
+#define D3DRS_ZWRITEENABLE 14
+#define D3DRS_ALPHATESTENABLE 15
+#define D3DRS_SRCBLEND 19
+#define D3DRS_DESTBLEND 20
+#define D3DRS_CULLMODE 22
+#define D3DRS_ZFUNC 23
+#define D3DRS_ALPHABLENDENABLE 27
+#define D3DRS_ALPHAFUNC 25
+#endif
+#ifndef D3DBLEND_ZERO
+#define D3DBLEND_ZERO 1
+#define D3DBLEND_ONE 2
+#define D3DBLEND_SRCCOLOR 3
+#define D3DBLEND_INVSRCCOLOR 4
+#define D3DBLEND_SRCALPHA 5
+#define D3DBLEND_INVSRCALPHA 6
+#define D3DBLEND_DESTALPHA 7
+#define D3DBLEND_INVDESTALPHA 8
+#define D3DBLEND_DESTCOLOR 9
+#define D3DBLEND_INVDESTCOLOR 10
+#endif
+#ifndef D3DCULL_NONE
+#define D3DCULL_NONE 1
+#define D3DCULL_CW 2
+#define D3DCULL_CCW 3
+#endif
 
 #ifdef ENABLE_OPENGL
     #define D3DXMATRIX GLMATRIX
@@ -371,8 +438,12 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     #define DISCL_NONEXCLUSIVE 0
     #define DISCL_BACKGROUND 0
     #define SAFE_RELEASE(p) if(p) { p = NULL; }
+    #ifndef FAILED
     #define FAILED(hr) ((hr) < 0)
+    #endif
+    #ifndef S_OK
     #define S_OK 0
+    #endif
     inline int DirectInput8Create(void*, int, void*, void**, void*) { return 0; }
     struct IDirectInputDevice8 {
         int SetDataFormat(void*) { return 0; }
@@ -542,21 +613,6 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
         ULONG Release() { delete this; return 0; }
     };
 
-    inline HRESULT IDirect3D8::CreateDevice(UINT, int, HWND hWnd, DWORD, D3DPRESENT_PARAMETERS*, IDirect3DDevice8** ppDevice) {
-#ifndef ANDROID
-        HDC hDC = GetDC(hWnd);
-        static PIXELFORMATDESCRIPTOR pfd = {
-            sizeof(PIXELFORMATDESCRIPTOR), 1,
-            PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
-            PFD_TYPE_RGBA, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 8, 0,
-            PFD_MAIN_PLANE, 0, 0, 0, 0
-        };
-        int pixelFormat = ChoosePixelFormat(hDC, &pfd);
-        SetPixelFormat(hDC, pixelFormat, &pfd);
-        HGLRC hRC = wglCreateContext(hDC);
-        wglMakeCurrent(hDC, hRC);
-        *ppDevice = new IDirect3DDevice8();
-        (*ppDevice)->m_hDC = hDC;
     struct IDirect3DDevice8 {
 #ifndef ANDROID
         HDC m_hDC;
@@ -883,12 +939,6 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     };
     inline IDirect3DDevice8* CreateAndroidDevice() { return new IDirect3DDevice8(); }
 
-#else
-        *ppDevice = new IDirect3DDevice8();
-#endif
-        return S_OK;
-    }
-
     struct ID3DXBuffer {
         void* GetBufferPointer() { return 0; }
         DWORD GetBufferSize() { return 0; }
@@ -913,8 +963,6 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     #define D3DRS_EMISSIVEMATERIALSOURCE 0
     #define D3DRS_LINEPATTERN 0
     #define D3DRS_LASTPIXEL 0
-    #define D3DRS_ALPHAREF 0
-    #define D3DRS_ALPHAFUNC 0
     #define D3DRS_ZVISIBLE 0
     #define D3DRS_FOGSTART 0
     #define D3DRS_FOGEND 0
@@ -987,23 +1035,12 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     #define D3DTSS_TEXCOORDINDEX 0
     #define D3DDEVTYPE_HAL 1
     #define D3DDEVTYPE_REF 2
-    #define D3DPTADDRESSCAPS_BORDER 0x00000080
-    #define D3DDEVCAPS_HWTRANSFORMANDLIGHT 0x00000010
-    #define D3DDEVCAPS_PUREDEVICE 0x00000010
-    #define D3DCAPS2_CANRENDERWINDOWED 0x00080000
-    #define D3DPMISCCAPS_CLIPTLVERTS 0x00000100
-    #define D3DVTXPCAPS_DIRECTIONALLIGHTS 0x00000008
-    #define D3DVTXPCAPS_POSITIONALLIGHTS 0x00000010
-    #define D3DVTXPCAPS_TEXGEN 0x00000040
-    
-    struct D3DADAPTER_IDENTIFIER8 {
-        char Driver[512];
-        char Description[512];
-    };
     
     #define D3DVS_VERSION(a,b) 0
     #define D3D_SDK_VERSION 0
+    #ifndef D3DX_PI
     #define D3DX_PI 3.141592654f
+    #endif
     
     // Abstracting Device
     typedef ID3DXMesh* LPD3DXMESH;
@@ -1030,9 +1067,15 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
         return S_OK; 
     }
 
+    #ifndef D3DX_FILTER_NONE
     #define D3DX_FILTER_NONE    1
+    #endif
+    #ifndef D3DX_FILTER_LINEAR
     #define D3DX_FILTER_LINEAR  2
+    #endif
+    #ifndef D3DX_DEFAULT
     #define D3DX_DEFAULT        ((UINT)-1)
+    #endif
     
     inline HRESULT D3DXCreateTextureFromFileInMemoryEx(LPDIRECT3DDEVICE8 pDevice, LPCVOID pSrcData, UINT SrcDataSize, UINT Width, UINT Height, UINT MipLevels, DWORD Usage, int Format, int Pool, DWORD Filter, DWORD MipFilter, GLCOLOR ColorKey, D3DXIMAGE_INFO* pSrcInfo, PALETTEENTRY* pPalette, LPDIRECT3DTEXTURE8* ppTexture) { *ppTexture = 0; return S_OK; }
     inline HRESULT D3DXCreateTexture(LPDIRECT3DDEVICE8 pDevice, UINT Width, UINT Height, UINT MipLevels, DWORD Usage, int Format, int Pool, LPDIRECT3DTEXTURE8* ppTexture) { *ppTexture = 0; return S_OK; }
@@ -1091,8 +1134,12 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     
     #define D3DFMT_UNKNOWN 0
     #define D3DFMT_R8G8B8 1
+    #ifndef D3DFMT_A8R8G8B8
     #define D3DFMT_A8R8G8B8 2
+    #endif
+    #ifndef D3DFMT_X8R8G8B8
     #define D3DFMT_X8R8G8B8 3
+    #endif
     #define D3DFMT_A4R4G4B4 4
     #define D3DFMT_A1R5G5B5 5
     #define D3DFMT_X1R5G5B5 6
@@ -1100,7 +1147,9 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     #define D3DFMT_DXT1 8
     #define D3DFMT_DXT3 9
     #define D3DFMT_DXT5 10
+    #ifndef D3DFMT_D16
     #define D3DFMT_D16 11
+    #endif
     #define D3DFMT_D15S1 12
     #define D3DFMT_D24X8 13
     #define D3DFMT_D24S8 14
@@ -1142,7 +1191,9 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     
     #define D3DTEXF_POINT 1
     #define D3DTADDRESS_CLAMP 1
+    #ifndef D3DPOOL_MANAGED
     #define D3DPOOL_MANAGED 1
+    #endif
     #define D3DPOOL_SYSTEMMEM 2
     #define D3DPOOL_DEFAULT 3
     #define D3DPOOL_SCRATCH 4
@@ -1189,5 +1240,7 @@ inline GLVECTOR2* D3DXVec2CCW(GLVECTOR2* pOut, const GLVECTOR2* pV) { *pOut = *p
     #define D3DDEVCAPS_HWTRANSFORMANDLIGHT 1
     #define D3DDEVCAPS_PUREDEVICE 2
 
+    #ifndef D3DVS_VERSION
     #define D3DVS_VERSION(major, minor) (0)
+    #endif
 #endif

@@ -1,6 +1,14 @@
 #ifndef __INC_ETERPACK_INLINE_H__
 #define __INC_ETERPACK_INLINE_H__
 
+#ifdef __ANDROID__
+#include <sys/stat.h>
+#include <sys/types.h>
+#ifndef CreateDirectory
+#define CreateDirectory(path, security) mkdir(path, 0755)
+#endif
+#endif
+
 inline void inlinePathCreate(const char* path)
 {
 	char dir[MAX_PATH] = {}; // @fixme017 (64->MAX_PATH and 0-initialized)

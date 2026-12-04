@@ -18,22 +18,7 @@
     #include <string.h>
     #include <stdint.h>
     
-    // Win32 stub types for Android
-    typedef uint32_t DWORD;
-    typedef uint16_t WORD;
-    typedef uint8_t BYTE;
-    typedef int32_t LONG;
-    typedef uint32_t UINT;
-    typedef void* HWND;
-    typedef void* HINSTANCE;
-    typedef void* HDC;
-    typedef void* HGLRC;
-    typedef void* HICON;
-    typedef void* HCURSOR;
-    typedef void* HMENU;
-#ifndef HANDLE
-    typedef void* HANDLE;
-#endif
+    #include "../android_compat/windows.h"
     typedef struct {
         DWORD dwFileAttributes;
         uint64_t ftCreationTime;
@@ -52,16 +37,6 @@
     inline void DeleteCriticalSection(CRITICAL_SECTION* lp) {}
     inline void EnterCriticalSection(CRITICAL_SECTION* lp) {}
     inline void LeaveCriticalSection(CRITICAL_SECTION* lp) {}
-#ifndef POINT
-    typedef struct { LONG x; LONG y; } POINT;
-#endif
-#ifndef RECT
-    typedef struct { LONG left; LONG top; LONG right; LONG bottom; } RECT;
-#endif
-    typedef char* PCHAR;
-    typedef const char* LPCSTR;
-    typedef char* LPSTR;
-    typedef int BOOL;
     #ifndef TRUE
     #define TRUE 1
     #define FALSE 0

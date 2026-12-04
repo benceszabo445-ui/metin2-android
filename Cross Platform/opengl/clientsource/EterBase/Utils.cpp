@@ -604,10 +604,10 @@ const char* _getf(const char* c_szFormat, ...)
 	return szBuf;
 }
 
-PCHAR* CommandLineToArgv(PCHAR CmdLine, int* _argc)
+char** CommandLineToArgv(char* CmdLine, int* _argc)
 {
-	PCHAR* argv;
-	PCHAR  _argv;
+	char** argv;
+	char*  _argv;
 	ULONG   len;
 	ULONG   argc;
 	CHAR   a;
@@ -620,10 +620,10 @@ PCHAR* CommandLineToArgv(PCHAR CmdLine, int* _argc)
 	len = strlen(CmdLine);
 	i = ((len + 2) / 2) * sizeof(PVOID) + sizeof(PVOID);
 
-	argv = (PCHAR*)GlobalAlloc(GMEM_FIXED,
+	argv = (char**)GlobalAlloc(GMEM_FIXED,
 		i + (len + 2) * sizeof(CHAR));
 
-	_argv = (PCHAR)(((PUCHAR)argv) + i);
+	_argv = (char*)(((PUCHAR)argv) + i);
 
 	argc = 0;
 	argv[argc] = _argv;

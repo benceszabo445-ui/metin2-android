@@ -7,7 +7,10 @@
 #ifndef __ANDROID__
 #include <windows.h>
 #endif
-#define GrannyTypeSizeCheck(expr) 
+#ifdef GrannyTypeSizeCheck
+#undef GrannyTypeSizeCheck
+#endif
+#define GrannyTypeSizeCheck(expr)
 #include <granny.h>
 #undef GrannyTypeSizeCheck
 #include "../eterBase/Utils.h"
