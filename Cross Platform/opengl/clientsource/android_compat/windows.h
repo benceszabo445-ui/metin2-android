@@ -8,6 +8,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <locale.h>
 #include <clocale>
 
 #ifndef LC_COLLATE_MASK
@@ -29,13 +30,35 @@
 #define LC_MESSAGES_MASK (1 << 5)
 #endif
 
+// Python 2 expects the POSIX locale API even when this compatibility header
+// is included before the generated Android configuration header.
+#ifndef ANDROID_LOCALE_COMPAT_H
+#define ANDROID_LOCALE_COMPAT_H
+#ifndef HAVE_LOCALE_H
+#define HAVE_LOCALE_H 1
+#endif
+#ifndef HAVE_SETLOCALE
+#define HAVE_SETLOCALE 1
+#endif
+#ifndef HAVE_LOCALECONV
+#define HAVE_LOCALECONV 1
+#endif
+#ifndef HAVE_USELOCALE
+#define HAVE_USELOCALE 1
+#endif
+typedef struct lconv lconv;
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define WIN32_LEAN_AND_MEAN
 
+#ifndef BOOL
+// Windows type aliases required by Python 2 and the client headers.
 typedef int BOOL;
+#endif
 typedef int32_t LONG;
 typedef uint32_t DWORD;
 typedef uint16_t WORD;
@@ -49,13 +72,17 @@ typedef void* HWND;
 typedef void* HDC;
 typedef void* HGLRC;
 typedef void* HMODULE;
+#ifndef HINSTANCE
 typedef void* HINSTANCE;
+#endif
 typedef long LRESULT;
 typedef long HRESULT;
 typedef unsigned long ULONG;
 typedef size_t SIZE_T;
 typedef char* PCHAR;
+#ifndef LPCSTR
 typedef const char* LPCSTR;
+#endif
 typedef const void* LPCVOID;
 #ifndef CONST
 #define CONST const

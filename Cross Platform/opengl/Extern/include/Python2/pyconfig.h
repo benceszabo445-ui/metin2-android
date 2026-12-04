@@ -74,7 +74,19 @@ WIN32 is still required for the locale module.
 #define HAVE_STRFTIME
 #define DONT_HAVE_SIG_ALARM
 #define DONT_HAVE_SIG_PAUSE
+#ifdef __ANDROID__
+#define LONG_BIT 64
+#define SIZEOF_LONG 8
+#define SIZEOF_LONG_LONG 8
+#define PY_FORMAT_LONG_LONG "ll"
+#define PY_UNICODE_TYPE unsigned long
+#define HAVE_LOCALE_H 1
+#define HAVE_SETLOCALE 1
+#define HAVE_LOCALECONV 1
+#define HAVE_USELOCALE 1
+#else
 #define LONG_BIT	32
+#endif
 #define WORD_BIT 32
 #define PREFIX ""
 #define EXEC_PREFIX ""
