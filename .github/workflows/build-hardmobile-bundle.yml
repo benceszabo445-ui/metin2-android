@@ -64,10 +64,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p bundle-data
-          (cd hardmobile-data && zip -q -1 -r "$GITHUB_WORKSPACE/bundle-data/m2data-2.zip" .)
-          unzip -Z1 bundle-data/m2data-2.zip | grep -Fx 'pack/root.eix'
-          unzip -Z1 bundle-data/m2data-2.zip | grep -Fx 'pack/root.epk'
-          sha256sum bundle-data/m2data-2.zip > bundle-data/SHA256SUMS
+          (cd hardmobile-data && zip -q -1 -r "$GITHUB_WORKSPACE/bundle-data/m2data.zip" .)
+          unzip -Z1 bundle-data/m2data.zip | grep -Fx 'pack/root.eix'
+          unzip -Z1 bundle-data/m2data.zip | grep -Fx 'pack/root.epk'
+          sha256sum bundle-data/m2data.zip > bundle-data/SHA256SUMS
 
       - name: Normalize Linux source path casing
         working-directory: ${{ env.ANDROID_DIR }}/../clientsource
@@ -110,6 +110,7 @@ jobs:
           test -f "$apk"
           test -f "$native"
           unzip -Z1 "$apk" | grep -Fx 'lib/arm64-v8a/libmetin2_mobile.so'
+          unzip -Z1 "$apk" | grep -Fx 'assets/m2data.zip'
           if unzip -Z1 "$apk" | grep -Eiq 'Touch Event|Native Engine Initialized|glClearColor'; then
             echo 'fallback/demo marker found' >&2
             exit 1
@@ -117,7 +118,7 @@ jobs:
           mkdir -p bundle
           cp "$apk" bundle/metin2-hardmobile-arm64-debug.apk
           cp "$native" bundle/libmetin2_mobile-arm64-v8a.so
-          cp "$GITHUB_WORKSPACE/bundle-data/m2data-2.zip" bundle/
+          cp "$GITHUB_WORKSPACE/bundle-data/m2data.zip" bundle/
           sha256sum bundle/* > bundle/SHA256SUMS
           cat > bundle/BUILD.txt <<BUILD
           source_revision=${GITHUB_SHA}
@@ -137,7 +138,8 @@ jobs:
           tag=android-arm64-latest
           gh release view "$tag" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
             gh release create "$tag" --repo "${GITHUB_REPOSITORY}" --title "Android ARM64 latest" --notes "Automated HardMobile ARM64 client build."
-          gh release upload "$tag" "$apk#metin2-hardmobile-arm64-debug.apk" --repo "${GITHUB_REPOSITORY}" --clobber
+          cp "$apk" metin2-hardmobile-arm64-debug.apk
+          gh release upload "$tag" metin2-hardmobile-arm64-debug.apk --repo "${GITHUB_REPOSITORY}" --clobber
 
       - name: Upload HardMobile ARM64 bundle
         uses: actions/upload-artifact@v4
