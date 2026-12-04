@@ -48,14 +48,22 @@ jobs:
         run: |
           import os, re
           root = os.getcwd()
+          def alias(directory, source, target):
+            source_path = os.path.join(directory, source)
+            target_path = os.path.join(directory, target)
+            if os.path.lexists(source_path) and not os.path.lexists(target_path):
+              try: os.symlink(source, target_path)
+              except OSError: pass
+
+          # These names are referenced by legacy includes and differ from
+          # the tracked names in more than the first character.
+          alias(root, 'MilesLib', 'milesLib')
+          alias(os.path.join(root, 'MilesLib'), 'Stdafx.h', 'StdAfx.h')
           for directory, dirs, files in os.walk(root, topdown=False):
             for name in dirs + files:
               lowered = name[:1].lower() + name[1:] if name else name
-              if lowered != name and not os.path.exists(os.path.join(directory, lowered)):
+              if lowered != name and not os.path.lexists(os.path.join(directory, lowered)):
                 try: os.symlink(name, os.path.join(directory, lowered))
-                except OSError: pass
-              if name == 'MilesLib' and not os.path.exists(os.path.join(directory, 'milesLib')):
-                try: os.symlink(name, os.path.join(directory, 'milesLib'))
                 except OSError: pass
           real = {}
           for directory, dirs, files in os.walk(root):
