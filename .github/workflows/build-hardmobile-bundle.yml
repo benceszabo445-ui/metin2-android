@@ -89,10 +89,17 @@ jobs:
         working-directory: ${{ env.ANDROID_DIR }}
         run: |
           set -euo pipefail
-          gradle --no-daemon --stacktrace :app:assembleDebug \
-            -Pm2profile=phone-bundled \
-            -Pm2abi=${{ env.ABI }} \
-            -Pm2dataAssets="$GITHUB_WORKSPACE/bundle-data"
+          for attempt in 1 2 3 4; do
+            if gradle --no-daemon --stacktrace :app:assembleDebug \
+              -Pm2profile=phone-bundled \
+              -Pm2abi=${{ env.ABI }} \
+              -Pm2dataAssets="$GITHUB_WORKSPACE/bundle-data"; then
+              exit 0
+            fi
+            echo "Gradle bundle attempt $attempt failed; retrying after Maven throttling/backoff" >&2
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       - name: Verify real bundled output
         working-directory: ${{ env.ANDROID_DIR }}
