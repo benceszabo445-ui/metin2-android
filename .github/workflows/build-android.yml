@@ -65,6 +65,23 @@ jobs:
               if lowered != name and not os.path.lexists(os.path.join(directory, lowered)):
                 try: os.symlink(name, os.path.join(directory, lowered))
                 except OSError: pass
+          for rel in ['eterlib', 'mileslib', 'MilesLib/Stdafx.h']:
+            actual = None
+            for directory, dirs, files in os.walk(root):
+              for name in dirs + files:
+                if os.path.relpath(os.path.join(directory, name), root).lower() == rel.lower():
+                  actual = os.path.join(directory, name); break
+              if actual: break
+            if actual:
+              alias = os.path.join(root, rel)
+              os.makedirs(os.path.dirname(alias), exist_ok=True)
+              if not os.path.lexists(alias):
+                try: os.symlink(actual, alias)
+                except OSError: pass
+          for pool in [os.path.join(root, 'EterBase', 'Pool.h'), os.path.join(root, 'eterBase', 'Pool.h')]:
+            if os.path.exists(pool):
+              q=open(pool,encoding='latin-1').read().replace('operator new(unsigned int','operator new(size_t')
+              open(pool,'w',encoding='latin-1').write(q)
           real = {}
           for directory, dirs, files in os.walk(root):
             for name in dirs + files:
