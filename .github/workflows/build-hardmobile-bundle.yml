@@ -56,15 +56,15 @@ jobs:
           sha256sum private-data/android-game-data.tar.zst
           mkdir -p hardmobile-data
           tar --zstd -xf private-data/android-game-data.tar.zst -C hardmobile-data
-          test -d hardmobile-data/game_data/pack
-          test -f hardmobile-data/game_data/pack/root.eix
-          test -f hardmobile-data/game_data/pack/root.epk
+          test -d hardmobile-data/pack
+          test -f hardmobile-data/pack/root.eix
+          test -f hardmobile-data/pack/root.epk
 
       - name: Build HardMobile client data archive
         run: |
           set -euo pipefail
           mkdir -p bundle-data
-          (cd hardmobile-data/game_data && zip -q -1 -r "$GITHUB_WORKSPACE/bundle-data/m2data-2.zip" .)
+          (cd hardmobile-data && zip -q -1 -r "$GITHUB_WORKSPACE/bundle-data/m2data-2.zip" .)
           unzip -Z1 bundle-data/m2data-2.zip | grep -Fx 'pack/root.eix'
           unzip -Z1 bundle-data/m2data-2.zip | grep -Fx 'pack/root.epk'
           sha256sum bundle-data/m2data-2.zip > bundle-data/SHA256SUMS
