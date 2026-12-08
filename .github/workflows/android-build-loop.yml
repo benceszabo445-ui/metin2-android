@@ -2,8 +2,6 @@ name: Android build loop
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '*/10 * * * *'
 
 permissions:
   contents: read
@@ -36,4 +34,4 @@ jobs:
               exit 0
             fi
           done
-          echo 'Builds still running; next scheduled loop will continue monitoring.'
+          echo 'Builds still running; check the Actions page for their status.'
